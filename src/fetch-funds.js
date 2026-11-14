@@ -290,9 +290,9 @@ export async function fetchTefasFunds(previousFunds = {}, {
           kind,
           date,
           close,
-          sharesCount: null,
-          investorCount: null,
-          totalValue: null
+          sharesCount: savedHistory.sharesCount ?? null,
+          investorCount: savedHistory.investorCount ?? null,
+          totalValue: savedHistory.totalValue ?? null
         };
       }).filter(Boolean);
       if (history.length) historyById.set(id, history);
@@ -347,7 +347,13 @@ export async function fetchTefasFunds(previousFunds = {}, {
     const previous = previousByCode.get(`${latest.kind}:${latest.code}`);
     const config = latest.kind === 'YAT' ? configByCode.get(latest.code) : null;
     funds[id] = makeFundObject(sortedHistory, previous, config, fundType?.label || 'TEFAS Fonu');
-    fundHistories[id] = sortedHistory.map(item => ({ date: item.date, close: item.close }));
+    fundHistories[id] = sortedHistory.map(item => ({
+      date: item.date,
+      close: item.close,
+      sharesCount: item.sharesCount,
+      investorCount: item.investorCount,
+      totalValue: item.totalValue
+    }));
   }
 
   if (Object.keys(funds).length === 0) {
