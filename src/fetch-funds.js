@@ -290,9 +290,10 @@ export async function fetchTefasFunds(previousFunds = {}, {
           kind,
           date,
           close,
-          sharesCount: savedHistory.sharesCount ?? null,
-          investorCount: savedHistory.investorCount ?? null,
-          totalValue: savedHistory.totalValue ?? null
+          sharesCount: item.sharesCount ?? null,
+          investorCount: item.investorCount ?? null,
+          totalValue: item.totalValue ?? null,
+          cashFlow: item.cashFlow ?? null
         };
       }).filter(Boolean);
       if (history.length) historyById.set(id, history);
@@ -335,11 +336,19 @@ export async function fetchTefasFunds(previousFunds = {}, {
   const fundHistories = {};
   for (const [id, unsortedHistory] of historyById) {
     if (!activeFundIds.has(id)) continue;
-    const sortedHistory = [...new Map(
-      unsortedHistory
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .map(item => [item.date, item])
-    ).values()];
+    const mergedByDate = new Map();
+    for (const item of unsortedHistory.sort((a, b) => a.date.localeCompare(b.date))) {
+      const previousItem = mergedByDate.get(item.date);
+      mergedByDate.set(item.date, {
+        ...previousItem,
+        ...item,
+        sharesCount: item.sharesCount ?? previousItem?.sharesCount ?? null,
+        investorCount: item.investorCount ?? previousItem?.investorCount ?? null,
+        totalValue: item.totalValue ?? previousItem?.totalValue ?? null,
+        cashFlow: item.cashFlow ?? previousItem?.cashFlow ?? null
+      });
+    }
+    const sortedHistory = [...mergedByDate.values()];
     if (sortedHistory.length === 0) continue;
 
     const latest = sortedHistory[sortedHistory.length - 1];
@@ -352,7 +361,8 @@ export async function fetchTefasFunds(previousFunds = {}, {
       close: item.close,
       sharesCount: item.sharesCount,
       investorCount: item.investorCount,
-      totalValue: item.totalValue
+      totalValue: item.totalValue,
+      cashFlow: item.cashFlow
     }));
   }
 

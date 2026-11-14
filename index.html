@@ -817,18 +817,24 @@
         <p class="text-[10px] text-slate-500">Kaynak: TEFAS resmi fon fiyat geçmişi</p>
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider font-mono">Yatırımcı ve Net Portföy Akışı</h4>
-          <span class="text-[10px] text-slate-500">TEFAS günlük verileri</span>
+          <h4 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider font-mono">Yatırımcı Sayısı</h4>
+          <span class="text-[10px] text-slate-500">TEFAS / Fundfy günlük verileri</span>
         </div>
         <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4 h-64 sm:h-72 relative">
-          <canvas id="fundMetricsChartCanvas"></canvas>
-          <p id="fundMetricsChartStatus" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none">
-            Fon metrikleri yükleniyor...
-          </p>
+          <canvas id="fundInvestorsChartCanvas"></canvas>
+          <p id="fundInvestorsChartStatus" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none">Yatırımcı verileri yükleniyor...</p>
         </div>
-        <p class="text-[10px] text-slate-500">Net portföy akışı, günlük portföy büyüklüğü farkı üzerinden gösterilir; yatırımcı giriş/çıkışlarını tek başına kesin olarak temsil etmez.</p>
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider font-mono">Günlük Para Giriş / Çıkışı</h4>
+          <span class="text-[10px] text-slate-500">TEFAS / Fundfy günlük verileri</span>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4 h-64 sm:h-72 relative">
+          <canvas id="fundCashFlowChartCanvas"></canvas>
+          <p id="fundCashFlowChartStatus" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none">Para akışı verileri yükleniyor...</p>
+        </div>
+        <p class="text-[10px] text-slate-500">Para akışı verisi Fundfy tarihsel backfill'i mevcutsa doğrudan günlük nakit akışıdır; aksi halde TEFAS portföy büyüklüğü farkından türetilir.</p>
       </div>
 
       <!-- Detailed TEFAS Metrics Grid (2x3) -->
@@ -930,7 +936,8 @@
     let lastFilteredFunds = [];
     let currentFundChartDays = 30;
     let fundModalChartInstance = null;
-    let fundMetricsChartInstance = null;
+    let fundInvestorsChartInstance = null;
+    let fundCashFlowChartInstance = null;
     const fundHistoryCache = {};
     let pendingFundId = new URLSearchParams(window.location.search).get('fon');
 
@@ -1735,10 +1742,7 @@
         fundModalChartInstance.destroy();
         fundModalChartInstance = null;
       }
-      if (fundMetricsChartInstance) {
-        fundMetricsChartInstance.destroy();
-        fundMetricsChartInstance = null;
-      }
+      destroyFundMetricsCharts();
 
       try {
         if (!fundHistoryCache[id]) {
@@ -1757,7 +1761,7 @@
 
         if (activeModalFundCode !== id) return;
         renderFundModalChart();
-        renderFundMetricsChart();
+        renderFundMetricsCharts();
       } catch (error) {
         console.warn(`TEFAS fon geçmişi yüklenemedi (${id}):`, error);
         if (activeModalFundCode === id && chartStatus) {
@@ -1775,10 +1779,7 @@
         fundModalChartInstance.destroy();
         fundModalChartInstance = null;
       }
-      if (fundMetricsChartInstance) {
-        fundMetricsChartInstance.destroy();
-        fundMetricsChartInstance = null;
-      }
+      destroyFundMetricsCharts();
     }
 
     function toggleFundFavorite(id, e) {
@@ -1820,90 +1821,79 @@
       });
       btnEl.className = 'fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold';
       renderFundModalChart();
-      renderFundMetricsChart();
+      renderFundMetricsCharts();
     }
 
-    function renderFundMetricsChart() {
+    function destroyFundMetricsCharts() {
+      if (fundInvestorsChartInstance) {
+        fundInvestorsChartInstance.destroy();
+        fundInvestorsChartInstance = null;
+      }
+      if (fundCashFlowChartInstance) {
+        fundCashFlowChartInstance.destroy();
+        fundCashFlowChartInstance = null;
+      }
+    }
+
+    function renderFundMetricsCharts() {
       const history = fundHistoryCache[activeModalFundCode];
-      const canvas = document.getElementById('fundMetricsChartCanvas');
-      const status = document.getElementById('fundMetricsChartStatus');
-      if (!canvas || !Array.isArray(history)) return;
+      if (!Array.isArray(history) || history.length === 0) return;
 
       const latestDate = new Date(`${history[history.length - 1].date}T00:00:00Z`);
       const cutoffDate = new Date(latestDate);
       cutoffDate.setUTCDate(cutoffDate.getUTCDate() - currentFundChartDays);
-      const chartData = history.filter(item =>
-        new Date(`${item.date}T00:00:00Z`) >= cutoffDate
-        && Number.isFinite(Number(item.investorCount))
-        && Number.isFinite(Number(item.totalValue))
-      );
-      if (chartData.length < 2) {
-        if (status) status.textContent = 'Bu fon için tarihsel yatırımcı ve portföy akışı verisi henüz bulunmuyor.';
-        return;
-      }
-
-      if (status) status.textContent = '';
+      const chartData = history.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
       const labels = chartData.map(item => item.date);
       const investors = chartData.map(item => Number(item.investorCount));
-      const netFlows = chartData.map((item, index) => index === 0 ? 0 : Number(item.totalValue) - Number(chartData[index - 1].totalValue));
-      const ctx = canvas.getContext('2d');
-      if (fundMetricsChartInstance) fundMetricsChartInstance.destroy();
-      fundMetricsChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Yatırımcı Sayısı',
-              data: investors,
-              borderColor: '#38bdf8',
-              backgroundColor: 'rgba(56, 189, 248, 0.12)',
-              yAxisID: 'investors',
+      const netFlows = chartData.map((item, index) => {
+        if (Number.isFinite(Number(item.cashFlow))) return Number(item.cashFlow);
+        if (index === 0 || !Number.isFinite(Number(item.totalValue)) || !Number.isFinite(Number(chartData[index - 1].totalValue))) return null;
+        return Number(item.totalValue) - Number(chartData[index - 1].totalValue);
+      });
+      destroyFundMetricsCharts();
+
+      const renderMetric = (canvasId, statusId, values, label, color, formatValue, type) => {
+        const canvas = document.getElementById(canvasId);
+        const status = document.getElementById(statusId);
+        if (!canvas || labels.length < 2 || !values.some(value => Number.isFinite(value))) {
+          if (status) status.textContent = 'Bu fon için bu metrikte tarihsel veri bulunmuyor.';
+          return;
+        }
+        if (status) status.textContent = '';
+        const chart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label,
+              data: values,
+              borderColor: color,
+              backgroundColor: color === '#38bdf8' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(167, 139, 250, 0.12)',
               tension: 0.25,
               pointRadius: 2,
               fill: true
-            },
-            {
-              label: 'Net Portföy Akışı (₺)',
-              data: netFlows,
-              borderColor: '#a78bfa',
-              backgroundColor: 'rgba(167, 139, 250, 0.12)',
-              yAxisID: 'flows',
-              tension: 0.25,
-              pointRadius: 2,
-              fill: true
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 10 } } },
-            tooltip: {
-              callbacks: {
-                label: context => context.dataset.yAxisID === 'flows'
-                  ? `${context.dataset.label}: ${formatFundSize(context.raw)}`
-                  : `${context.dataset.label}: ${Number(context.raw).toLocaleString('tr-TR')}`
-              }
-            }
+            }]
           },
-          scales: {
-            x: { ticks: { color: '#64748b', maxTicksLimit: 8 }, grid: { color: 'rgba(51, 65, 85, 0.25)' } },
-            investors: {
-              position: 'left',
-              ticks: { color: '#38bdf8', callback: value => Number(value).toLocaleString('tr-TR') },
-              grid: { color: 'rgba(51, 65, 85, 0.25)' }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 10 } } },
+              tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatValue(context.raw)}` } }
             },
-            flows: {
-              position: 'right',
-              ticks: { color: '#a78bfa', callback: value => formatFundSize(value) },
-              grid: { drawOnChartArea: false }
+            scales: {
+              x: { ticks: { color: '#64748b', maxTicksLimit: 8 }, grid: { color: 'rgba(51, 65, 85, 0.25)' } },
+              y: { ticks: { color, callback: value => formatValue(value) }, grid: { color: 'rgba(51, 65, 85, 0.25)' } }
             }
           }
-        }
-      });
+        });
+        if (type === 'investors') fundInvestorsChartInstance = chart;
+        else fundCashFlowChartInstance = chart;
+      };
+
+      renderMetric('fundInvestorsChartCanvas', 'fundInvestorsChartStatus', investors, 'Yatırımcı Sayısı', '#38bdf8', value => Number(value).toLocaleString('tr-TR'), 'investors');
+      renderMetric('fundCashFlowChartCanvas', 'fundCashFlowChartStatus', netFlows, 'Günlük Para Akışı (₺)', '#a78bfa', value => formatFundSize(value), 'cashFlow');
     }
 
     function renderFundModalChart() {
