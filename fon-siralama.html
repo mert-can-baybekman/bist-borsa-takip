@@ -134,7 +134,7 @@
           <tr class="hover:bg-slate-800/40">
             <td class="px-4 py-3 text-slate-500 font-num">${(start + index + 1).toLocaleString('tr-TR')}</td>
             <td class="px-4 py-3">
-              <a href="https://www.tefas.gov.tr/FonAnaliz.aspx?FonKod=${encodeURIComponent(fund.code)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-white hover:text-sky-400">${fund.code}</a>
+              <a href="index.html?fon=${encodeURIComponent(fund.id || fund.code)}" class="font-semibold text-white hover:text-sky-400">${fund.code}</a>
               <div class="mt-0.5 max-w-xl truncate text-xs text-slate-400" title="${fund.name}">${fund.name}</div>
             </td>
             <td class="px-4 py-3 text-xs text-slate-400">${fundType}</td>

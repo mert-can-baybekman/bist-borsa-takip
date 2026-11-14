@@ -917,6 +917,7 @@
     let currentFundChartDays = 30;
     let fundModalChartInstance = null;
     const fundHistoryCache = {};
+    let pendingFundId = new URLSearchParams(window.location.search).get('fon');
 
     let modalChartInstance = null;
     let activeModalSymbol = null;
@@ -2264,6 +2265,15 @@
         // 4. Render Lists
         applyAllFilters();
         applyFundFilters();
+
+        if (pendingFundId) {
+          const fundId = pendingFundId;
+          pendingFundId = null;
+          if (globalData.funds?.[fundId]) {
+            switchMainTab('funds');
+            await openFundModal(fundId);
+          }
+        }
 
         // 5. Update session and freshness
         updateLiveClockAndSession();
