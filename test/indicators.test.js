@@ -4,8 +4,10 @@ import {
   calculateSMA, 
   calculateRSI, 
   calculatePivotPoints, 
-  calculateReturns, 
-  getMarketSessionStatus 
+  calculateReturns,
+  getMarketSessionStatus,
+  isTurkishBusinessDay,
+  isNewsletterSendWindow
 } from '../src/indicators.js';
 
 test('calculateSMA correctly computes Simple Moving Average', () => {
@@ -138,4 +140,18 @@ test('getMarketSessionStatus correctly identifies National Holiday as Closed', (
   assert.equal(status.sessionName, 'Borsa Kapalı');
   assert.ok(status.status.includes('Cumhuriyet Bayramı'));
   assert.equal(status.statusColor, 'rose');
+});
+
+test('newsletter calendar excludes weekends and Turkish public holidays', () => {
+  assert.equal(isTurkishBusinessDay(new Date('2026-10-10T12:00:00+03:00')), false);
+  assert.equal(isTurkishBusinessDay(new Date('2026-10-29T12:00:00+03:00')), false);
+  assert.equal(isTurkishBusinessDay(new Date('2026-03-20T12:00:00+03:00')), false);
+  assert.equal(isTurkishBusinessDay(new Date('2026-10-12T12:00:00+03:00')), true);
+});
+
+test('newsletter calendar accepts only the 12:00-12:15 Istanbul window', () => {
+  assert.equal(isNewsletterSendWindow(new Date('2026-10-12T12:00:00+03:00')), true);
+  assert.equal(isNewsletterSendWindow(new Date('2026-10-12T12:15:00+03:00')), true);
+  assert.equal(isNewsletterSendWindow(new Date('2026-10-12T12:16:00+03:00')), false);
+  assert.equal(isNewsletterSendWindow(new Date('2026-10-10T12:05:00+03:00')), false);
 });

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { Resend } from 'resend';
+import { isNewsletterSendWindow } from './src/indicators.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RECIPIENT_EMAIL = process.env.NEWSLETTER_RECIPIENT || 'mertcan.baybekmn@gmail.com';
@@ -200,6 +201,11 @@ export function generateNewsletterHtml(data) {
 }
 
 async function main() {
+  if (process.env.NEWSLETTER_ENFORCE_SCHEDULE === 'true' && !isNewsletterSendWindow()) {
+    console.log('ℹ️ Bülten gönderilmedi: Türkiye saatiyle 12:00 gönderim penceresi dışında veya gün iş günü değil.');
+    return;
+  }
+
   if (!fs.existsSync('./data.json')) {
     console.error('❌ data.json dosyası bulunamadı. Önce "node fetch-data.js" çalıştırılmalıdır.');
     process.exit(1);

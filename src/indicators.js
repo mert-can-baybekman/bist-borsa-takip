@@ -117,6 +117,115 @@ export function calculateReturns(history) {
   return { d1, w1, m1, m3, m6, y1, ytd };
 }
 
+const FIXED_TURKISH_HOLIDAYS = {
+  '01-01': 'Yılbaşı Tatili',
+  '23-04': 'Ulusal Egemenlik ve Çocuk Bayramı',
+  '01-05': 'Emek ve Dayanışma Günü',
+  '19-05': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı',
+  '15-07': 'Demokrasi ve Milli Birlik Günü',
+  '30-08': 'Zafer Bayramı',
+  '29-10': 'Cumhuriyet Bayramı'
+};
+
+// Religious holidays move each year; these dates cover the supported newsletter horizon.
+const MOVABLE_TURKISH_HOLIDAYS = {
+  2025: {
+    '30-03': 'Ramazan Bayramı',
+    '31-03': 'Ramazan Bayramı',
+    '01-04': 'Ramazan Bayramı',
+    '06-06': 'Kurban Bayramı',
+    '07-06': 'Kurban Bayramı',
+    '08-06': 'Kurban Bayramı',
+    '09-06': 'Kurban Bayramı'
+  },
+  2026: {
+    '20-03': 'Ramazan Bayramı',
+    '21-03': 'Ramazan Bayramı',
+    '22-03': 'Ramazan Bayramı',
+    '27-05': 'Kurban Bayramı',
+    '28-05': 'Kurban Bayramı',
+    '29-05': 'Kurban Bayramı',
+    '30-05': 'Kurban Bayramı'
+  },
+  2027: {
+    '09-03': 'Ramazan Bayramı',
+    '10-03': 'Ramazan Bayramı',
+    '11-03': 'Ramazan Bayramı',
+    '16-05': 'Kurban Bayramı',
+    '17-05': 'Kurban Bayramı',
+    '18-05': 'Kurban Bayramı',
+    '19-05': 'Kurban Bayramı'
+  },
+  2028: {
+    '26-02': 'Ramazan Bayramı',
+    '27-02': 'Ramazan Bayramı',
+    '28-02': 'Ramazan Bayramı',
+    '05-05': 'Kurban Bayramı',
+    '06-05': 'Kurban Bayramı',
+    '07-05': 'Kurban Bayramı',
+    '08-05': 'Kurban Bayramı'
+  },
+  2029: {
+    '15-02': 'Ramazan Bayramı',
+    '16-02': 'Ramazan Bayramı',
+    '17-02': 'Ramazan Bayramı',
+    '24-04': 'Kurban Bayramı',
+    '25-04': 'Kurban Bayramı',
+    '26-04': 'Kurban Bayramı',
+    '27-04': 'Kurban Bayramı'
+  },
+  2030: {
+    '05-02': 'Ramazan Bayramı',
+    '06-02': 'Ramazan Bayramı',
+    '07-02': 'Ramazan Bayramı',
+    '14-04': 'Kurban Bayramı',
+    '15-04': 'Kurban Bayramı',
+    '16-04': 'Kurban Bayramı',
+    '17-04': 'Kurban Bayramı'
+  }
+};
+
+export function getTurkishHolidayName(year, day, month) {
+  const key = `${String(day).padStart(2, '0')}-${String(month).padStart(2, '0')}`;
+  return FIXED_TURKISH_HOLIDAYS[key] || MOVABLE_TURKISH_HOLIDAYS[year]?.[key] || null;
+}
+
+export function getIstanbulDateParts(date = new Date()) {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Istanbul',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hour12: false
+  });
+  const parts = Object.fromEntries(formatter.formatToParts(date).map(part => [part.type, part.value]));
+  const hour = Number(parts.hour) === 24 ? 0 : Number(parts.hour);
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour,
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+    weekday: { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[parts.weekday] ?? 0
+  };
+}
+
+export function isTurkishBusinessDay(date = new Date()) {
+  const parts = getIstanbulDateParts(date);
+  return parts.weekday >= 1 && parts.weekday <= 5 && !getTurkishHolidayName(parts.year, parts.day, parts.month);
+}
+
+export function isNewsletterSendWindow(date = new Date()) {
+  const parts = getIstanbulDateParts(date);
+  const minutes = parts.hour * 60 + parts.minute;
+  return isTurkishBusinessDay(date) && minutes >= 720 && minutes <= 735;
+}
+
 /**
  * Checks market trading session status in Istanbul Time (UTC+3)
  * @param {Date|string|number} [customDate] Optional custom date/timestamp to evaluate
@@ -160,23 +269,14 @@ export function getMarketSessionStatus(customDate = null) {
   const timeStr = `${pad(hour)}:${pad(minute)}:${pad(second)}`;
   const dateStr = `${pad(day)}.${pad(month)}.${year}`;
 
-  // Check Official Turkish Public Holidays (Fixed date holidays)
-  const holidayKey = `${pad(day)}-${pad(month)}`;
-  const holidays = {
-    '01-01': 'Yılbaşı Tatili',
-    '23-04': 'Ulusal Egemenlik ve Çocuk Bayramı',
-    '01-05': 'Emek ve Dayanışma Günü',
-    '19-05': 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı',
-    '15-07': 'Demokrasi ve Milli Birlik Günü',
-    '30-08': 'Zafer Bayramı',
-    '29-10': 'Cumhuriyet Bayramı'
-  };
+  // Check Official Turkish Public Holidays
+  const holidayName = getTurkishHolidayName(year, day, month);
 
-  if (holidays[holidayKey]) {
+  if (holidayName) {
     return {
       isOpen: false,
       isPrePost: false,
-      status: `Resmi Tatil (${holidays[holidayKey]}) - Kapalı`,
+      status: `Resmi Tatil (${holidayName}) - Kapalı`,
       statusColor: 'rose',
       sessionName: 'Borsa Kapalı',
       nextEvent: 'Bir Sonraki İş Günü 09:40 Açılış Seansı',

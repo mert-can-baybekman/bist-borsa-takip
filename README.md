@@ -46,7 +46,7 @@ Borsa İstanbul (**BIST 100, BIST 30, BIST Banka, BIST Sınai, BIST Bilişim**) 
 - 🌱 **Bileşik Getiri & Temettü Büyüme Simülatörü:** Düzenli aylık tasarruf ve bileşik faiz getiri projeksiyon grafiği.
 
 ### ✉️ 5. Canlı Piyasa Bülteni (`send-newsletter.js` & `abone.html`)
-- ☀️ **Her Gün 12:00'de (TSİ):** Gönderimden önce güncel piyasa verileri alınır; BIST endeksleri, döviz kurları, altın fiyatları ve hisse hareketleri e-posta kutunuza iletilir.
+- ☀️ **İş Günleri 12:00'de (TSİ):** Hafta sonları ve Türkiye resmî tatillerinde gönderim yapılmaz; gönderimden önce güncel piyasa verileri alınır.
 
 ### 💻 6. Zengin Terminal CLI Arayüzü (`index.js`)
 - Konsol üzerinden renkli ANSI tabloları, ASCII mini sparkline grafikleri ve anlık piyasa durumu.

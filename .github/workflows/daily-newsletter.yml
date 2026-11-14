@@ -2,8 +2,8 @@ name: Gunluk Piyasa Bulteni Otomatik Gonder (12:00 TSI)
 
 on:
   schedule:
-    # Her gun 09:00 UTC = 12:00 Turkiye saati
-    - cron: '0 9 * * *'
+    # Hafta ici her gun 09:00 UTC = 12:00 Turkiye saati
+    - cron: '0 9 * * 1-5'
   workflow_dispatch:
   repository_dispatch:
     types: [send_newsletter]
@@ -24,13 +24,20 @@ jobs:
       - name: Paketleri Kur
         run: npm ci || npm install
 
+      - name: Bulten zamanini ve is gununu dogrula
+        id: schedule
+        run: echo "send=$(node scripts/newsletter-guard.js)" >> "$GITHUB_OUTPUT"
+
       - name: Guncel Verileri Cek
+        if: steps.schedule.outputs.send == 'true'
         run: node fetch-data.js
         env:
           TEFAS_HISTORY_MODE: latest
 
       - name: Guncel Piyasa Bultenini Gonder
+        if: steps.schedule.outputs.send == 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NEWSLETTER_RECIPIENT: ${{ secrets.NEWSLETTER_RECIPIENT }}
+          NEWSLETTER_ENFORCE_SCHEDULE: 'true'
         run: node send-newsletter.js
