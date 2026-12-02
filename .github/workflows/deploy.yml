@@ -51,6 +51,9 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html fon-siralama.html hisse.html portfoy.html hesaplayici.html abone.html favicon.svg favicon.png favicon.ico apple-touch-icon.png data.json data _site/
+          mkdir -p _site/src
+          cp src/fund-history.js _site/src/
+          test -s _site/src/fund-history.js
           touch _site/.nojekyll
 
       - name: GitHub Pages Icin Hazirla

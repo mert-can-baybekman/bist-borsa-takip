@@ -55,6 +55,11 @@ test('mixed ISO and Turkish fund dates retain the full selected calendar range',
   assert.equal(filterFundHistoryByDays(history, 365).length, 256);
 });
 
+test('GitHub Pages artifact includes the fund history module used by the modal', () => {
+  const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf-8');
+  assert.match(workflow, /cp src\/fund-history\.js _site\/src\//);
+});
+
 test('data.json exists and adheres to the production schema', () => {
   assert.ok(fs.existsSync('./data.json'), 'data.json must exist');
   

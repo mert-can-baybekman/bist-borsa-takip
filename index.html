@@ -1675,6 +1675,12 @@
       };
     }
 
+    function formatFundMarketShare(value) {
+      if (!Number.isFinite(value) || value < 0) return '-';
+      if (value > 0 && Number(value.toFixed(6)) === 0) return '<%0,000001';
+      return `%${value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
+    }
+
     async function openFundModal(id) {
       const fund = globalData?.funds?.[id];
       if (!fund) return;
@@ -1711,9 +1717,7 @@
         : '-';
 
       const shareEl = document.getElementById('fundModalMarketShare');
-      if (shareEl) shareEl.textContent = modalMetrics.marketShare !== null
-        ? `%${modalMetrics.marketShare.toFixed(2)}`
-        : '-';
+      if (shareEl) shareEl.textContent = formatFundMarketShare(modalMetrics.marketShare);
 
       const sharesEl = document.getElementById('fundModalShares');
       if (sharesEl) sharesEl.textContent = formatFundShares(fund.sharesCount);
