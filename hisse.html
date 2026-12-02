@@ -132,6 +132,10 @@
               <input type="checkbox" id="toggleSma50" onchange="renderChart()" checked class="rounded bg-slate-900 border-slate-700">
               <span>SMA(50)</span>
             </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-rose-400">
+              <input type="checkbox" id="toggleSma200" onchange="renderChart()" class="rounded bg-slate-900 border-slate-700">
+              <span>SMA(200)</span>
+            </label>
           </div>
 
           <!-- Timeframes -->
@@ -258,12 +262,14 @@
     let globalData = null;
     let priceChartInstance = null;
     let rsiChartInstance = null;
+    let historyTools = null;
 
     const FAVORITES_STORAGE_KEY = 'bist_terminal_favorites_v1';
 
     function getFavorites() {
       try {
-        return JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)) || [];
+        const favorites = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]');
+        return Array.isArray(favorites) ? favorites.filter(value => typeof value === 'string') : [];
       } catch {
         return [];
       }
@@ -276,7 +282,13 @@
       } else {
         favs.push(currentSymbol);
       }
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favs));
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favs));
+      } catch (error) {
+        console.error('Takip listesi kaydedilemedi:', error);
+        alert('Takip listesi tarayıcıya kaydedilemedi. Tarayıcı depolama alanınızı kontrol edin.');
+        return;
+      }
       updateFavButton();
     }
 
@@ -291,22 +303,30 @@
     }
 
     function formatNumber(val) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) return '-';
       return Number(val).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function formatVolume(vol) {
-      if (!vol || isNaN(vol)) return '-';
+      if (vol === null || vol === undefined || !Number.isFinite(Number(vol))) return '-';
+      vol = Number(vol);
       if (vol >= 1e9) return (vol / 1e9).toFixed(2) + ' Mlr';
       if (vol >= 1e6) return (vol / 1e6).toFixed(2) + ' Mn';
       return Number(vol).toLocaleString('tr-TR');
     }
 
     function formatReturnSpan(val) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) return '-';
+      val = Number(val);
       const isPos = val >= 0;
       const color = isPos ? 'text-emerald-400' : 'text-rose-400';
       return `<span class="${color}">${isPos ? '+' : ''}${val.toFixed(2)}%</span>`;
+    }
+
+    function formatPercentValue(value) {
+      return value !== null && value !== undefined && Number.isFinite(Number(value))
+        ? `${Number(value) > 0 ? '+' : ''}${Number(value).toFixed(2)}%`
+        : '-';
     }
 
     async function loadStockDetails() {
@@ -342,11 +362,11 @@
 
         document.getElementById('stockPrice').textContent = `${valPrefix}${formatNumber(stockData.price)}${valSuffix}`;
         document.getElementById('stockChange').className = `text-sm sm:text-lg font-bold font-num ${isPos ? 'text-emerald-400' : 'text-rose-400'} mt-1`;
-        document.getElementById('stockChange').textContent = `${isPos ? '▲ +' : '▼ '}${valPrefix}${formatNumber(stockData.change)} (%${(stockData.changePercent || 0).toFixed(2)})`;
+        document.getElementById('stockChange').textContent = `${isPos ? '▲ +' : '▼ '}${valPrefix}${formatNumber(stockData.change)} (${formatPercentValue(stockData.changePercent)})`;
 
         const badgeEl = document.getElementById('stockBadge');
         badgeEl.className = `text-xs sm:text-sm font-bold font-mono px-3.5 py-1 rounded-full ${isPos ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
-        badgeEl.textContent = `${isPos ? '+' : ''}${(stockData.changePercent || 0).toFixed(2)}%`;
+        badgeEl.textContent = formatPercentValue(stockData.changePercent);
 
         // TradingView Link
         let tvUrl = `https://tr.tradingview.com/symbols/BIST-${currentSymbol}/`;
@@ -374,7 +394,9 @@
           document.getElementById('pivotP').textContent = `${valPrefix}${formatNumber(stockData.pivots.pivot)}`;
           document.getElementById('pivotS1').textContent = `${valPrefix}${formatNumber(stockData.pivots.s1)}`;
         }
-        document.getElementById('statSma20').textContent = stockData.sma20 ? `${valPrefix}${formatNumber(stockData.sma20)}` : '-';
+        document.getElementById('statSma20').textContent = stockData.sma20 !== null && stockData.sma20 !== undefined
+          ? `${valPrefix}${formatNumber(stockData.sma20)}`
+          : '-';
 
         // Returns
         if (stockData.returns) {
@@ -387,7 +409,7 @@
         // RSI Status
         const rsiVal = stockData.rsi14 ?? stockData.rsi;
         let rsiText = 'RSI: --';
-        if (rsiVal) {
+        if (rsiVal !== null && rsiVal !== undefined && Number.isFinite(Number(rsiVal))) {
           if (rsiVal < 30) rsiText = `RSI: ${Number(rsiVal).toFixed(1)} (Aşırı Satım / Alım Bölgesi)`;
           else if (rsiVal > 70) rsiText = `RSI: ${Number(rsiVal).toFixed(1)} (Aşırı Alım / Düzeltme Riski)`;
           else rsiText = `RSI: ${Number(rsiVal).toFixed(1)} (Dengeli Bölge)`;
@@ -407,7 +429,15 @@
           }
         }
 
-        fullHistory = stockData.history || [];
+        historyTools = await import('./src/fund-history.js');
+        fullHistory = historyTools.normalizeFundHistory(stockData.history || []);
+        currentDays = 30;
+        document.querySelectorAll('.period-btn').forEach(button => {
+          const isSelected = Number(button.getAttribute('onclick')?.match(/\d+/)?.[0]) === currentDays;
+          button.className = isSelected
+            ? 'period-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold'
+            : 'period-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+        });
         updateFavButton();
         renderChart();
         renderPeers();
@@ -425,30 +455,39 @@
       const unitStr = isAltin ? '₺/gr' : (isIndex ? 'Puan' : '₺');
       const valPrefix = (isIndex && !isAltin) ? '' : '₺';
 
-      const sliceData = fullHistory.slice(-currentDays);
+      if (!historyTools) return;
+      const sliceData = historyTools.filterFundHistoryByDays(fullHistory, currentDays);
       const labels = sliceData.map(h => h.date);
-      const prices = sliceData.map(h => typeof h.close === 'number' ? h.close : h);
+      const prices = sliceData.map(h => h.close);
       const volumes = sliceData.map(h => h.volume || 0);
       const isPos = (stockData.change || 0) >= 0;
 
       // Calculate SMAs for slice
       const showSma20 = document.getElementById('toggleSma20')?.checked;
       const showSma50 = document.getElementById('toggleSma50')?.checked;
+      const showSma200 = document.getElementById('toggleSma200')?.checked;
+      const fullIndexByDate = new Map(fullHistory.map((item, index) => [item.date, index]));
 
       const sma20Points = sliceData.map((_, idx) => {
-        const fullIdx = fullHistory.length - currentDays + idx;
+        const fullIdx = fullIndexByDate.get(sliceData[idx].date);
         if (fullIdx < 19) return null;
         const sub = fullHistory.slice(fullIdx - 19, fullIdx + 1);
-        const sum = sub.reduce((a, b) => a + (typeof b.close === 'number' ? b.close : b), 0);
+        const sum = sub.reduce((a, b) => a + b.close, 0);
         return Number((sum / 20).toFixed(2));
       });
 
       const sma50Points = sliceData.map((_, idx) => {
-        const fullIdx = fullHistory.length - currentDays + idx;
+        const fullIdx = fullIndexByDate.get(sliceData[idx].date);
         if (fullIdx < 49) return null;
         const sub = fullHistory.slice(fullIdx - 49, fullIdx + 1);
-        const sum = sub.reduce((a, b) => a + (typeof b.close === 'number' ? b.close : b), 0);
+        const sum = sub.reduce((a, b) => a + b.close, 0);
         return Number((sum / 50).toFixed(2));
+      });
+      const sma200Points = sliceData.map((_, idx) => {
+        const fullIdx = fullIndexByDate.get(sliceData[idx].date);
+        if (fullIdx < 199) return null;
+        const sub = fullHistory.slice(fullIdx - 199, fullIdx + 1);
+        return Number((sub.reduce((sum, item) => sum + item.close, 0) / 200).toFixed(2));
       });
 
       // 1. Price Chart Canvas
@@ -507,6 +546,17 @@
           pointRadius: 0
         });
       }
+      if (showSma200) {
+        datasets.push({
+          label: 'SMA (200)',
+          data: sma200Points,
+          borderColor: '#f43f5e',
+          borderWidth: 1.5,
+          borderDash: [6, 3],
+          fill: false,
+          pointRadius: 0
+        });
+      }
 
       priceChartInstance = new Chart(ctx, {
         type: 'line',
@@ -524,6 +574,8 @@
               borderWidth: 1,
               padding: 10,
               displayColors: false,
+              position: 'nearest',
+              clamp: true,
               callbacks: {
                 label: (ctx) => `${ctx.dataset.label}: ${valPrefix}${ctx.parsed.y.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${unitStr}`
               }
@@ -532,7 +584,17 @@
           scales: {
             x: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
-              ticks: { color: '#64748b', maxTicksLimit: 10, font: { family: 'JetBrains Mono', size: 10 } }
+              ticks: {
+                color: '#64748b',
+                maxTicksLimit: Math.min(10, labels.length),
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: value => {
+                  const date = new Date(`${labels[Number(value)]}T00:00:00Z`);
+                  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', {
+                    day: '2-digit', month: 'short', timeZone: 'UTC'
+                  }).format(date).replace(/\./g, '');
+                }
+              }
             },
             y: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
@@ -647,6 +709,7 @@
     }
 
     function setFilter(days, btnEl) {
+      if (![7, 30, 90, 180, 365].includes(days)) return;
       currentDays = days;
       document.querySelectorAll('.period-btn').forEach(btn => {
         btn.className = 'period-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';

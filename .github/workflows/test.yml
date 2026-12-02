@@ -17,6 +17,6 @@ jobs:
           node-version: 22
           cache: 'npm'
       - name: Paketleri Kur
-        run: npm ci || npm install
+        run: npm ci
       - name: Testleri Calistir
         run: npm test

@@ -12,7 +12,7 @@
     "dev": "node index.js",
     "serve": "node server.js",
     "fetch": "node fetch-data.js",
-    "test": "node --test test/indicators.test.js test/data-engine.test.js",
+    "test": "node --test test/indicators.test.js test/data-engine.test.js test/financial-analysis.test.js",
     "newsletter": "node send-newsletter.js"
   },
   "keywords": [

@@ -37,7 +37,7 @@ jobs:
           cache: 'npm'
 
       - name: Paketleri Kur
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Testleri Calistir
         run: npm test
@@ -50,10 +50,11 @@ jobs:
       - name: Dagitim Dizinini Hazirla (_site)
         run: |
           mkdir -p _site
-          cp -r index.html fon-siralama.html hisse.html portfoy.html hesaplayici.html abone.html favicon.svg favicon.png favicon.ico apple-touch-icon.png data.json data _site/
+          cp -r index.html fon-siralama.html hisse.html portfoy.html hesaplayici.html karsilastirma.html abone.html favicon.svg favicon.png favicon.ico apple-touch-icon.png data.json data _site/
           mkdir -p _site/src
-          cp src/fund-history.js _site/src/
+          cp src/fund-history.js src/financial-analysis.js _site/src/
           test -s _site/src/fund-history.js
+          test -s _site/src/financial-analysis.js
           touch _site/.nojekyll
 
       - name: GitHub Pages Icin Hazirla

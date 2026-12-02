@@ -217,23 +217,35 @@
 
     function getPositions() {
       try {
-        return JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY)) || [
-          { symbol: 'THYAO', quantity: 150, cost: 290.00 },
-          { symbol: 'GARAN', quantity: 300, cost: 125.00 },
-          { symbol: 'ASELS', quantity: 100, cost: 380.00 }
-        ];
+        const positions = JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) || '[]');
+        if (!Array.isArray(positions)) return [];
+        return positions.filter(position =>
+          position
+          && typeof position.symbol === 'string'
+          && Number.isFinite(Number(position.quantity))
+          && Number(position.quantity) > 0
+          && Number.isFinite(Number(position.cost))
+          && Number(position.cost) > 0
+        );
       } catch {
         return [];
       }
     }
 
     function savePositions(pos) {
-      localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(pos));
+      try {
+        localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(pos));
+      } catch (error) {
+        console.error('Portföy tarayıcıya kaydedilemedi:', error);
+        alert('Portföy tarayıcıya kaydedilemedi. Tarayıcı depolama alanınızı kontrol edin.');
+        return false;
+      }
       renderPortfolio();
+      return true;
     }
 
     function formatNumber(val) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '-';
       return Number(val).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
@@ -363,7 +375,9 @@
       ];
 
       const html = positions.map((p, idx) => {
-        const currentPrice = globalData?.stocks?.[p.symbol]?.price || p.cost;
+        const marketPrice = globalData?.stocks?.[p.symbol]?.price;
+        const priceAvailable = Number.isFinite(Number(marketPrice)) && Number(marketPrice) > 0;
+        const currentPrice = priceAvailable ? Number(marketPrice) : Number(p.cost);
         const changeDaily = globalData?.stocks?.[p.symbol]?.change || 0;
 
         const posCost = p.quantity * p.cost;
@@ -388,7 +402,7 @@
             </td>
             <td class="py-3 px-3 text-right text-slate-300">${formatNumber(p.quantity)}</td>
             <td class="py-3 px-3 text-right text-slate-300">₺${formatNumber(p.cost)}</td>
-            <td class="py-3 px-3 text-right font-bold text-white">₺${formatNumber(currentPrice)}</td>
+            <td class="py-3 px-3 text-right font-bold text-white">${priceAvailable ? `₺${formatNumber(currentPrice)}` : 'Veri yok'}</td>
             <td class="py-3 px-3 text-right font-bold text-slate-100">₺${formatNumber(posValue)}</td>
             <td class="py-3 px-3 text-right font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
               ${isPos ? '▲ +' : '▼ '}₺${formatNumber(profit)}
@@ -408,7 +422,8 @@
       // Update KPI
       const totalProfitVal = totalVal - totalCostVal;
       const totalProfitPct = totalCostVal > 0 ? (totalProfitVal / totalCostVal) * 100 : 0;
-      const dailyProfitPct = totalVal > 0 ? (totalDailyChg / (totalVal - totalDailyChg)) * 100 : 0;
+      const previousPortfolioValue = totalVal - totalDailyChg;
+      const dailyProfitPct = previousPortfolioValue > 0 ? (totalDailyChg / previousPortfolioValue) * 100 : 0;
 
       document.getElementById('totalValue').textContent = `₺${formatNumber(totalVal)}`;
       document.getElementById('totalCost').textContent = `₺${formatNumber(totalCostVal)}`;
@@ -457,7 +472,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (c) => `₺${c.parsed.toLocaleString('tr-TR')} (%${((c.parsed / total) * 100).toFixed(1)})`
+                label: (c) => `₺${c.parsed.toLocaleString('tr-TR')} (%${total > 0 ? ((c.parsed / total) * 100).toFixed(1) : '0.0'})`
               }
             }
           },
@@ -511,7 +526,7 @@
         positions.push({ symbol: sym, quantity: qty, cost: cost });
       }
 
-      savePositions(positions);
+      if (!savePositions(positions)) return;
       closeAddModal();
       document.getElementById('positionForm').reset();
     }

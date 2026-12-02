@@ -22,7 +22,7 @@ jobs:
           cache: 'npm'
 
       - name: Paketleri Kur
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Bulten zamanini ve is gununu dogrula
         id: schedule

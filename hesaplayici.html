@@ -49,7 +49,7 @@
     </header>
 
     <!-- Tab Bar -->
-    <div class="flex items-center gap-2 border-b border-slate-800 pb-3 text-xs">
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3 text-xs">
       <button onclick="switchTab('stock', this)" class="calc-tab-btn px-4 py-2 rounded-xl font-bold bg-sky-600 text-white transition-all">
         📈 Hisse Kâr / Zarar & Komisyon
       </button>
@@ -58,6 +58,9 @@
       </button>
       <button onclick="switchTab('compound', this)" class="calc-tab-btn px-4 py-2 rounded-xl font-semibold bg-[#0d131f] border border-slate-800 text-slate-400 hover:text-white transition-all">
         🌱 Bileşik Getiri & Temettü Büyümesi
+      </button>
+      <button onclick="switchTab('backtest', this)" class="calc-tab-btn px-4 py-2 rounded-xl font-semibold bg-[#0d131f] border border-slate-800 text-slate-400 hover:text-white transition-all">
+        🧪 Geçmiş Yatırım Simülasyonu
       </button>
     </div>
 
@@ -234,6 +237,41 @@
       </div>
     </div>
 
+    <section id="tabBacktest" class="hidden grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6">
+      <div class="glass-card rounded-3xl p-6 border border-slate-800 space-y-4">
+        <h2 class="text-base font-bold font-display text-white border-b border-slate-800 pb-3">Geçmiş Fiyatlarla Backtest</h2>
+        <label class="block text-xs text-slate-400">Hisse veya TEFAS fonu
+          <select id="backtestAsset" class="mt-1 w-full bg-[#080d16] border border-slate-800 rounded-xl px-3 py-2.5 text-white"></select>
+        </label>
+        <label class="block text-xs text-slate-400">Geçmiş dönem
+          <select id="backtestDays" class="mt-1 w-full bg-[#080d16] border border-slate-800 rounded-xl px-3 py-2.5 text-white">
+            <option value="30">1 Ay</option><option value="90">3 Ay</option><option value="180">6 Ay</option><option value="365" selected>1 Yıl</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs text-slate-400">Başlangıç yatırımı (₺)
+            <input id="backtestInitial" type="number" min="0" step="100" value="10000" class="mt-1 w-full bg-[#080d16] border border-slate-800 rounded-xl px-3 py-2.5 text-white">
+          </label>
+          <label class="text-xs text-slate-400">Aylık yatırım (₺)
+            <input id="backtestMonthly" type="number" min="0" step="100" value="1000" class="mt-1 w-full bg-[#080d16] border border-slate-800 rounded-xl px-3 py-2.5 text-white">
+          </label>
+        </div>
+        <button id="runBacktest" class="w-full bg-sky-600 hover:bg-sky-500 rounded-xl py-2.5 text-sm font-bold text-white">Simülasyonu çalıştır</button>
+        <p id="backtestStatus" class="text-xs text-slate-500" aria-live="polite">Geçmiş fiyat serileri statik veri dosyalarından yüklenir.</p>
+      </div>
+      <div class="glass-card rounded-3xl p-6 border border-slate-800">
+        <h2 class="text-base font-bold font-display text-white border-b border-slate-800 pb-3">Simülasyon Sonucu</h2>
+        <div class="grid grid-cols-2 gap-4 mt-4 text-sm">
+          <div class="bg-slate-950/70 rounded-xl p-3"><span class="text-slate-500 text-xs">Toplam yatırılan</span><strong id="backtestInvested" class="block text-white mt-1">--</strong></div>
+          <div class="bg-slate-950/70 rounded-xl p-3"><span class="text-slate-500 text-xs">Güncel değer</span><strong id="backtestValue" class="block text-white mt-1">--</strong></div>
+          <div class="bg-slate-950/70 rounded-xl p-3"><span class="text-slate-500 text-xs">Net kâr / zarar</span><strong id="backtestProfit" class="block text-white mt-1">--</strong></div>
+          <div class="bg-slate-950/70 rounded-xl p-3"><span class="text-slate-500 text-xs">Getiri</span><strong id="backtestReturn" class="block text-white mt-1">--</strong></div>
+          <div class="col-span-2 bg-slate-950/70 rounded-xl p-3"><span class="text-slate-500 text-xs">USD bazında net getiri</span><strong id="backtestUsdReturn" class="block text-white mt-1">--</strong></div>
+        </div>
+        <p class="text-[10px] text-slate-600 mt-4">Varsayımsal kesirli pay alımıdır; komisyon, vergi, temettü ve fon alım valörü dahil değildir. USD hesabı her yatırım tarihindeki USD/TRY fiyatıyla karşılaştırılır.</p>
+      </div>
+    </section>
+
   </div>
 
   <footer class="border-t border-slate-800/80 mt-12 py-6 text-center text-xs text-slate-600 font-mono">
@@ -243,15 +281,17 @@
   <script>
     let globalData = null;
     let compoundChartInstance = null;
+    let financialAnalysisTools = null;
 
     function formatNumber(val) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return '-';
       return Number(val).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     async function init() {
       try {
         const res = await fetch(`data.json?_t=${Date.now()}`);
+        if (!res.ok) throw new Error(`data.json alınamadı (HTTP ${res.status})`);
         globalData = await res.json();
 
         // Populate stock select
@@ -259,6 +299,13 @@
         const stocks = Object.keys(globalData.stocks || {}).sort();
         select.innerHTML = '<option value="">-- Hisse Seçin (Örn: THYAO) --</option>' + 
           stocks.map(s => `<option value="${s}">${s} (Canlı: ₺${formatNumber(globalData.stocks[s].price)})</option>`).join('');
+        const backtestAssets = [
+          ...stocks.map(symbol => ({ value: `stock:${symbol}`, label: `${symbol} — ${globalData.stocks[symbol].name || symbol}` })),
+          ...Object.entries(globalData.funds || {}).map(([id, fund]) => ({ value: `fund:${id}`, label: `${fund.code} — ${fund.name || fund.code}` }))
+        ];
+        backtestAssets.sort((a, b) => a.label.localeCompare(b.label, 'tr'));
+        document.getElementById('backtestAsset').innerHTML = backtestAssets
+          .map(asset => `<option value="${asset.value}">${asset.label}</option>`).join('');
 
         calculateStockProfit();
         convertFx();
@@ -272,6 +319,7 @@
       document.getElementById('tabStock').classList.toggle('hidden', tab !== 'stock');
       document.getElementById('tabFx').classList.toggle('hidden', tab !== 'fx');
       document.getElementById('tabCompound').classList.toggle('hidden', tab !== 'compound');
+      document.getElementById('tabBacktest').classList.toggle('hidden', tab !== 'backtest');
 
       document.querySelectorAll('.calc-tab-btn').forEach(b => {
         b.className = 'calc-tab-btn px-4 py-2 rounded-xl font-semibold bg-[#0d131f] border border-slate-800 text-slate-400 hover:text-white transition-all';
@@ -325,13 +373,16 @@
 
     function getUnitRateInTry(code) {
       if (code === 'TRY') return 1;
-      if (code === 'USD') return globalData?.currencies?.USDTRY?.price || 38.0;
-      if (code === 'EUR') return globalData?.currencies?.EURTRY?.price || 42.0;
-      if (code === 'GBP') return globalData?.currencies?.GBPTRY?.price || 50.0;
-      if (code === 'ALTIN') return globalData?.indices?.ALTIN?.price || 3000.0;
-      if (code === 'CEYREK') return globalData?.indices?.CEYREK?.price || 4900.0;
-      if (code === 'GUMUS') return globalData?.indices?.GUMUS?.price || 36.0;
-      return 1;
+      const rates = {
+        USD: globalData?.currencies?.USDTRY?.price,
+        EUR: globalData?.currencies?.EURTRY?.price,
+        GBP: globalData?.currencies?.GBPTRY?.price,
+        ALTIN: globalData?.indices?.ALTIN?.price,
+        CEYREK: globalData?.indices?.CEYREK?.price,
+        GUMUS: globalData?.indices?.GUMUS?.price
+      };
+      const rate = rates[code];
+      return Number.isFinite(Number(rate)) && Number(rate) > 0 ? Number(rate) : null;
     }
 
     function convertFx() {
@@ -341,9 +392,14 @@
 
       const fromRateInTry = getUnitRateInTry(from);
       const toRateInTry = getUnitRateInTry(to);
+      if (fromRateInTry === null || toRateInTry === null || toRateInTry <= 0) {
+        document.getElementById('fxResultValue').textContent = 'Veri yok';
+        document.getElementById('fxRateInfo').textContent = 'Seçilen varlık için güncel piyasa kuru bulunamadı.';
+        return;
+      }
 
       const totalInTry = amount * fromRateInTry;
-      const finalVal = toRateInTry > 0 ? totalInTry / toRateInTry : 0;
+      const finalVal = totalInTry / toRateInTry;
 
       document.getElementById('fxResultValue').textContent = `${formatNumber(finalVal)} ${to}`;
       document.getElementById('fxRateInfo').textContent = `1 ${from} = ${formatNumber(fromRateInTry / toRateInTry)} ${to}`;
@@ -434,6 +490,48 @@
         }
       });
     }
+
+    async function runHistoricalBacktest() {
+      const status = document.getElementById('backtestStatus');
+      status.textContent = 'Geçmiş fiyatlar yükleniyor...';
+      try {
+        const assetKey = document.getElementById('backtestAsset').value;
+        if (!assetKey) throw new Error('Önce bir hisse veya fon seçin.');
+        const isFund = assetKey.startsWith('fund:');
+        const identifier = assetKey.slice(isFund ? 5 : 6);
+        const historyPath = isFund
+          ? `data/fund-history/${encodeURIComponent(identifier)}.json`
+          : `data/history/${encodeURIComponent(identifier)}.json`;
+        const response = await fetch(historyPath);
+        if (!response.ok) throw new Error(`Tarihçe alınamadı (HTTP ${response.status}).`);
+        const historyData = await response.json();
+        if (!financialAnalysisTools) financialAnalysisTools = await import('./src/financial-analysis.js');
+        const result = financialAnalysisTools.calculateDcaBacktest(historyData.history || [], {
+          days: Number(document.getElementById('backtestDays').value),
+          initialAmount: Number(document.getElementById('backtestInitial').value),
+          monthlyContribution: Number(document.getElementById('backtestMonthly').value),
+          usdHistory: globalData?.currencies?.USDTRY?.history || []
+        });
+        if (!result) throw new Error('Geçerli yatırım tutarları ve yeterli fiyat verisi girin.');
+
+        document.getElementById('backtestInvested').textContent = `₺${formatNumber(result.totalInvested)}`;
+        document.getElementById('backtestValue').textContent = `₺${formatNumber(result.currentValue)}`;
+        const profit = document.getElementById('backtestProfit');
+        profit.textContent = `${result.netProfit >= 0 ? '+' : ''}₺${formatNumber(result.netProfit)}`;
+        profit.className = `block mt-1 ${result.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        document.getElementById('backtestReturn').textContent = result.returnPercent === null
+          ? '-'
+          : `${result.returnPercent >= 0 ? '+' : ''}%${result.returnPercent.toFixed(2)}`;
+        document.getElementById('backtestUsdReturn').textContent = result.usdProfit === null
+          ? 'USD/TRY tarihçesi eksik'
+          : `${result.usdProfit >= 0 ? '+' : ''}$${formatNumber(result.usdProfit)} (${result.usdReturnPercent >= 0 ? '+' : ''}%${result.usdReturnPercent.toFixed(2)})`;
+        status.textContent = `${result.startDate} – ${result.endDate} • ${result.contributionCount} aylık alım noktası`;
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    document.getElementById('runBacktest').addEventListener('click', runHistoricalBacktest);
 
     window.addEventListener('DOMContentLoaded', init);
   </script>

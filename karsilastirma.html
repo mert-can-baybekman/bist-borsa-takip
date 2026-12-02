@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varlık Karşılaştırma | BIST Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <style>
+    body { font-family: Inter, sans-serif; background: #070b12; color: #f1f5f9; }
+    .font-num { font-family: "JetBrains Mono", monospace; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <main class="max-w-6xl mx-auto space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <a href="index.html" class="text-xs text-slate-400 hover:text-white">← Piyasa Terminali</a>
+        <h1 class="text-2xl sm:text-3xl font-black text-white mt-2">Varlık Karşılaştırma</h1>
+        <p class="text-xs text-slate-500 mt-1">Seçilen dönemin ilk fiyatına göre normalize edilmiş getiri.</p>
+      </div>
+      <a href="hesaplayici.html" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-300 hover:text-white">Geçmiş yatırım simülasyonu</a>
+    </header>
+
+    <section class="grid lg:grid-cols-[340px_1fr] gap-5">
+      <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div>
+          <label for="assetSearch" class="text-xs text-slate-400 block mb-1">Hisse veya fon ara</label>
+          <input id="assetSearch" type="search" placeholder="Kod veya ad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+        <div>
+          <label for="assetSelect" class="text-xs text-slate-400 block mb-1">Varlık seç</label>
+          <select id="assetSelect" size="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white"></select>
+        </div>
+        <button id="addAsset" class="w-full bg-sky-600 hover:bg-sky-500 rounded-xl py-2 text-sm font-bold text-white">Karşılaştırmaya ekle</button>
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Karşılaştırılanlar (en fazla 3)</h2>
+          <div id="selectedAssets" class="space-y-2 text-sm"></div>
+        </div>
+        <fieldset class="border-t border-slate-800 pt-3 space-y-2">
+          <legend class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Benchmark</legend>
+          <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="XU100"> BIST 100 (XU100)</label>
+          <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="USDTRY"> USD/TRY</label>
+          <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="ALTIN"> Gram Altın</label>
+        </fieldset>
+      </div>
+
+      <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-white">Normalize Getiri (%)</h2>
+            <p id="chartStatus" class="text-xs text-slate-500 mt-1" aria-live="polite">Karşılaştırılacak varlıkları seçin.</p>
+          </div>
+          <div class="flex gap-1 bg-slate-950 border border-slate-800 p-1 rounded-xl">
+            <button data-days="30" class="period-button px-3 py-1.5 rounded-lg text-xs">1A</button>
+            <button data-days="90" class="period-button px-3 py-1.5 rounded-lg text-xs">3A</button>
+            <button data-days="180" class="period-button px-3 py-1.5 rounded-lg text-xs">6A</button>
+            <button data-days="365" class="period-button px-3 py-1.5 rounded-lg text-xs">1Y</button>
+          </div>
+        </div>
+        <div class="h-[360px] sm:h-[480px] relative"><canvas id="comparisonChart"></canvas></div>
+        <p class="text-[10px] text-slate-600">GYF, GSYF ve serbest fonlar nitelikli yatırımcı sınırlamaları nedeniyle karşılaştırma listesinin dışındadır. Veriler statik tarihçe dosyalarından yüklenir.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { buildNormalizedComparisonSeries } from './src/financial-analysis.js';
+    import { normalizeFundHistory } from './src/fund-history.js';
+
+    let marketData;
+    let selected = [];
+    let periodDays = 30;
+    let chart;
+    const historyCache = new Map();
+    const palette = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb7185', '#2dd4bf'];
+
+    function safeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function isQualifiedFund(fund) {
+      return ['GYF', 'GSYF'].includes(fund.tefasFundType)
+        || /SERBEST/i.test(`${fund.name || ''} ${fund.category || ''}`);
+    }
+
+    function buildOptions() {
+      const options = [];
+      for (const [symbol, stock] of Object.entries(marketData.stocks || {})) {
+        options.push({ key: `stock:${symbol}`, label: `${symbol} — ${stock.name || symbol}` });
+      }
+      for (const [id, fund] of Object.entries(marketData.funds || {})) {
+        if (!isQualifiedFund(fund)) options.push({ key: `fund:${id}`, label: `${fund.code} — ${fund.name || fund.code}` });
+      }
+      options.sort((a, b) => a.label.localeCompare(b.label, 'tr'));
+      return options;
+    }
+
+    const options = [];
+    function renderOptions() {
+      const query = document.getElementById('assetSearch').value.trim().toLocaleUpperCase('tr-TR');
+      const select = document.getElementById('assetSelect');
+      const filtered = options.filter(option => option.label.toLocaleUpperCase('tr-TR').includes(query)).slice(0, 100);
+      select.innerHTML = filtered.map(option => `<option value="${safeText(option.key)}">${safeText(option.label)}</option>`).join('');
+    }
+
+    function renderSelected() {
+      document.getElementById('selectedAssets').innerHTML = selected.map((asset, index) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-950 rounded-lg border border-slate-800 px-3 py-2">
+          <span class="truncate">${safeText(asset.label)}</span>
+          <button data-index="${index}" class="remove-asset text-rose-400 hover:text-rose-300" aria-label="Karşılaştırmadan çıkar">×</button>
+        </div>
+      `).join('') || '<span class="text-xs text-slate-600">Henüz varlık eklenmedi.</span>';
+      document.querySelectorAll('.remove-asset').forEach(button => button.addEventListener('click', () => {
+        selected.splice(Number(button.dataset.index), 1);
+        renderSelected();
+        renderChart();
+      }));
+    }
+
+    async function loadHistory(asset) {
+      if (historyCache.has(asset.key)) return historyCache.get(asset.key);
+      let path;
+      if (asset.key.startsWith('stock:')) path = `data/history/${encodeURIComponent(asset.key.slice(6))}.json`;
+      else path = `data/fund-history/${encodeURIComponent(asset.key.slice(5))}.json`;
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`${asset.label}: tarihçe alınamadı (HTTP ${response.status})`);
+      const json = await response.json();
+      const history = normalizeFundHistory(json.history || []);
+      if (history.length < 2) throw new Error(`${asset.label}: karşılaştırma için yeterli tarihçe yok`);
+      historyCache.set(asset.key, history);
+      return history;
+    }
+
+    function benchmarkSeries(key) {
+      const values = key === 'XU100'
+        ? marketData.indices?.XU100?.history
+        : key === 'USDTRY'
+          ? marketData.currencies?.USDTRY?.history
+          : marketData.indices?.ALTIN?.history;
+      const labels = { XU100: 'BIST 100 (XU100)', USDTRY: 'USD/TRY', ALTIN: 'Gram Altın' };
+      return { label: labels[key], history: normalizeFundHistory(values || []) };
+    }
+
+    async function renderChart() {
+      const status = document.getElementById('chartStatus');
+      const benchmarks = [...document.querySelectorAll('fieldset input:checked')].map(input => input.value);
+      if (selected.length + benchmarks.length === 0) {
+        if (chart) chart.destroy();
+        chart = null;
+        status.textContent = 'Karşılaştırılacak varlıkları seçin.';
+        return;
+      }
+      status.textContent = 'Tarihçe yükleniyor...';
+      try {
+        const assets = await Promise.all(selected.map(async asset => ({
+          label: asset.label,
+          history: await loadHistory(asset)
+        })));
+        const series = [...assets, ...benchmarks.map(benchmarkSeries)];
+        const comparison = buildNormalizedComparisonSeries(series, periodDays);
+        if (comparison.datasets.length === 0) {
+          status.textContent = 'Seçilen dönem için yeterli ortak tarihçe bulunamadı.';
+          return;
+        }
+        status.textContent = `${comparison.labels.length} tarih noktası`;
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById('comparisonChart'), {
+          type: 'line',
+          data: {
+            labels: comparison.labels,
+            datasets: comparison.datasets.map((dataset, index) => ({
+              ...dataset,
+              borderColor: palette[index % palette.length],
+              backgroundColor: palette[index % palette.length],
+              borderWidth: 2,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              spanGaps: true,
+              tension: 0.15
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+              tooltip: { callbacks: { label: context => `${context.dataset.label}: ${Number(context.parsed.y).toFixed(2)}%` } }
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: '#64748b',
+                  maxTicksLimit: 8,
+                  callback: value => {
+                    const date = new Date(`${comparison.labels[Number(value)]}T00:00:00Z`);
+                    return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', {
+                      day: '2-digit', month: 'short', timeZone: 'UTC'
+                    }).format(date).replace(/\./g, '');
+                  }
+                },
+                grid: { color: 'rgba(51, 65, 85, 0.25)' }
+              },
+              y: {
+                ticks: { color: '#94a3b8', callback: value => `${value}%` },
+                grid: { color: context => context.tick.value === 0 ? 'rgba(226,232,240,.7)' : 'rgba(51,65,85,.25)' }
+              }
+            }
+          }
+        });
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    async function init() {
+      const response = await fetch(`data.json?_t=${Date.now()}`);
+      if (!response.ok) throw new Error(`Piyasa verisi alınamadı (HTTP ${response.status})`);
+      marketData = await response.json();
+      options.push(...buildOptions());
+      renderOptions();
+      renderSelected();
+      document.getElementById('assetSearch').addEventListener('input', renderOptions);
+      document.getElementById('addAsset').addEventListener('click', () => {
+        const option = options.find(item => item.key === document.getElementById('assetSelect').value);
+        if (!option || selected.some(asset => asset.key === option.key)) return;
+        if (selected.length >= 3) {
+          document.getElementById('chartStatus').textContent = 'En fazla 3 varlık karşılaştırılabilir.';
+          return;
+        }
+        selected.push(option);
+        renderSelected();
+        renderChart();
+      });
+      document.querySelectorAll('fieldset input').forEach(input => input.addEventListener('change', renderChart));
+      document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
+        periodDays = Number(button.dataset.days);
+        document.querySelectorAll('.period-button').forEach(item => {
+          item.className = Number(item.dataset.days) === periodDays
+            ? 'period-button px-3 py-1.5 rounded-lg text-xs bg-sky-600 text-white font-bold'
+            : 'period-button px-3 py-1.5 rounded-lg text-xs text-slate-400';
+        });
+        renderChart();
+      }));
+      document.querySelector('.period-button[data-days="30"]').click();
+    }
+
+    init().catch(error => {
+      document.getElementById('chartStatus').textContent = error.message;
+    });
+  </script>
+</body>
+</html>

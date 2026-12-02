@@ -170,6 +170,10 @@
           <span class="hidden sm:inline">Hesaplayıcı</span>
         </a>
 
+        <a href="karsilastirma.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-sky-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
+          <span>Karşılaştır</span>
+        </a>
+
         <a href="abone.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 text-amber-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
           <span class="hidden sm:inline">Bülten</span>
@@ -723,6 +727,7 @@
       <!-- Dynamic Chart Canvas -->
       <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4 h-72 sm:h-80 relative">
         <canvas id="modalChartCanvas"></canvas>
+        <p id="modalChartStatus" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none"></p>
       </div>
 
       <!-- Key Statistics Grid -->
@@ -744,6 +749,26 @@
           <span id="modalVolume" class="text-sm font-bold text-white mt-1 block">--</span>
         </div>
       </div>
+
+      <section class="bg-slate-950/60 border border-slate-800/80 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Risk ve Teknik Analiz</h3>
+          <label class="text-[10px] text-slate-500 flex items-center gap-2">Risksiz yıllık getiri %
+            <input id="modalRiskFreeRate" type="number" step="0.25" min="-99" max="100" value="0" oninput="updateRiskFreeRate(this.value)" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono">
+          </label>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div><span class="text-slate-500 block">Yıllık Volatilite</span><strong id="modalVolatility" class="text-white">--</strong></div>
+          <div><span class="text-slate-500 block">Maks. Düşüş</span><strong id="modalMaxDrawdown" class="text-white">--</strong></div>
+          <div><span class="text-slate-500 block">Sharpe</span><strong id="modalSharpe" class="text-white">--</strong></div>
+          <div><span class="text-slate-500 block">SMA 20 / 50 / 200</span><strong id="modalSmas" class="text-white">--</strong></div>
+          <div class="col-span-2"><span id="modalCrossSignal" class="text-slate-400">--</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>52 hafta düşük</span><span id="modalRangeCaption">52 hafta aralığı</span><span>yüksek</span></div>
+          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="modalRangeBar" class="h-full bg-sky-500 rounded-full" style="width:0%"></div></div>
+        </div>
+      </section>
 
     </div>
   </div>
@@ -795,6 +820,21 @@
           <div id="fundModalMarketShare" class="text-sm font-bold font-num text-sky-400 mt-0.5">--</div>
         </div>
       </div>
+
+      <section class="bg-slate-950/60 border border-slate-800/80 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Fon Risk Analizi</h4>
+          <label class="text-[10px] text-slate-500 flex items-center gap-2">Risksiz yıllık getiri %
+            <input id="fundRiskFreeRate" type="number" step="0.25" min="-99" max="100" value="0" oninput="updateRiskFreeRate(this.value)" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono">
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div><span class="text-slate-500 block">Yıllık Volatilite</span><strong id="fundVolatility" class="text-white">--</strong></div>
+          <div><span class="text-slate-500 block">Maks. Düşüş</span><strong id="fundMaxDrawdown" class="text-white">--</strong></div>
+          <div><span class="text-slate-500 block">Sharpe</span><strong id="fundSharpe" class="text-white">--</strong></div>
+        </div>
+        <p class="text-[10px] text-slate-500">Günlük tarihsel getirilerle hesaplanır; yatırım tavsiyesi değildir.</p>
+      </section>
 
       <!-- Historical TEFAS fund price chart -->
       <div class="space-y-2">
@@ -946,6 +986,16 @@
     let modalChartInstance = null;
     let activeModalSymbol = null;
     let modalCurrentDays = 30;
+    let activeModalHistory = [];
+    let financialAnalysisTools = null;
+    let currentRiskFreeRate = (() => {
+      try {
+        const savedRate = Number(localStorage.getItem('bist_terminal_risk_free_rate'));
+        return Number.isFinite(savedRate) && savedRate > -100 && savedRate <= 100 ? savedRate : 0;
+      } catch {
+        return 0;
+      }
+    })();
 
     const FAVORITES_STORAGE_KEY = 'bist_terminal_favorites_v1';
 
@@ -987,9 +1037,10 @@
 
     function getFavorites() {
       try {
-        return JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)) || ['THYAO', 'GARAN', 'ASELS', 'EREGL', 'TUPRS'];
+        const favorites = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]');
+        return Array.isArray(favorites) ? favorites.filter(value => typeof value === 'string') : [];
       } catch {
-        return ['THYAO', 'GARAN', 'ASELS'];
+        return [];
       }
     }
 
@@ -1001,7 +1052,13 @@
       } else {
         favs.push(sym);
       }
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favs));
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favs));
+      } catch (error) {
+        console.error('Takip listesi kaydedilemedi:', error);
+        showToast('Takip listesi tarayıcıya kaydedilemedi.', 'error');
+        return;
+      }
       updateFavCount();
       applyAllFilters();
       updateModalFavIcon();
@@ -1014,15 +1071,95 @@
     }
 
     function formatNumber(val) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
-      return Number(val).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const number = finiteValue(val);
+      if (number === null) return '-';
+      return number.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function formatVolume(vol) {
-      if (!vol || isNaN(vol)) return '-';
+      vol = finiteValue(vol);
+      if (vol === null) return '-';
       if (vol >= 1e9) return (vol / 1e9).toFixed(2) + ' Mlr';
       if (vol >= 1e6) return (vol / 1e6).toFixed(2) + ' Mn';
       return Number(vol).toLocaleString('tr-TR');
+    }
+
+    function formatPercentValue(value, signed = true) {
+      const number = finiteValue(value);
+      if (number === null) return '-';
+      return `${signed && number > 0 ? '+' : ''}${number.toFixed(2)}%`;
+    }
+
+    function finiteValue(value) {
+      return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+        ? Number(value)
+        : null;
+    }
+
+    function compareNullableNumbers(left, right, direction = 1) {
+      const a = finiteValue(left);
+      const b = finiteValue(right);
+      if (a === null) return b === null ? 0 : 1;
+      if (b === null) return -1;
+      return direction * (a - b);
+    }
+
+    async function loadFinancialAnalysisTools() {
+      if (!financialAnalysisTools) financialAnalysisTools = await import('./src/financial-analysis.js');
+      return financialAnalysisTools;
+    }
+
+    function updateRiskFreeRate(value) {
+      const rate = Number(value);
+      if (!Number.isFinite(rate) || rate <= -100 || rate > 100) return;
+      currentRiskFreeRate = rate;
+      try {
+        localStorage.setItem('bist_terminal_risk_free_rate', String(rate));
+      } catch (error) {
+        console.warn('Risksiz getiri tercihi kaydedilemedi:', error);
+      }
+      ['modalRiskFreeRate', 'fundRiskFreeRate'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input && input.value !== String(rate)) input.value = String(rate);
+      });
+      if (activeModalHistory.length && financialAnalysisTools) renderAnalysisPanel('modal', activeModalHistory, true);
+      if (activeModalFundCode && fundHistoryCache[activeModalFundCode] && financialAnalysisTools) {
+        renderAnalysisPanel('fund', fundHistoryCache[activeModalFundCode], false);
+      }
+    }
+
+    function renderAnalysisPanel(prefix, history, includeTechnical, currentPrice = null) {
+      if (!financialAnalysisTools) return;
+      const metrics = financialAnalysisTools.calculateRiskMetrics(history, currentRiskFreeRate);
+      const set = (suffix, value) => {
+        const element = document.getElementById(`${prefix}${suffix}`);
+        if (element) element.textContent = value;
+      };
+      set('Volatility', metrics.annualizedVolatility === null ? '-' : `%${metrics.annualizedVolatility.toFixed(2)}`);
+      set('MaxDrawdown', metrics.maximumDrawdown === null ? '-' : `%${metrics.maximumDrawdown.toFixed(2)}`);
+      set('Sharpe', metrics.sharpeRatio === null ? '-' : metrics.sharpeRatio.toFixed(2));
+      if (!includeTechnical) return;
+
+      const technical = financialAnalysisTools.calculateTechnicalSnapshot(history, currentPrice);
+      set('Smas', [technical.sma20, technical.sma50, technical.sma200]
+        .map(value => value === null ? '-' : formatNumber(value))
+        .join(' / '));
+      set('CrossSignal', technical.crossSignal);
+      set('RangeCaption', technical.distanceFromHighPercent === null
+        ? '52 hafta aralığı'
+        : `${technical.distanceFromHighPercent.toFixed(2)}% en yüksek seviyenin altında`);
+      const rangeBar = document.getElementById('modalRangeBar');
+      if (rangeBar) rangeBar.style.width = `${technical.rangePositionPercent ?? 0}%`;
+      const highEl = document.getElementById('modalHigh52');
+      const lowEl = document.getElementById('modalLow52');
+      if (technical.high52 !== null && highEl && lowEl) {
+        const isAltin = activeModalSymbol === 'ALTIN';
+        const isIndex = activeModalType === 'index';
+        const prefixValue = isIndex && !isAltin ? '' : '₺';
+        const suffix = isAltin ? ' / gr' : (isIndex ? ' Puan' : '');
+        highEl.textContent = `${prefixValue}${formatNumber(technical.high52)}${suffix}`;
+        lowEl.textContent = `${prefixValue}${formatNumber(technical.low52)}${suffix}`;
+      }
     }
 
     function renderSparklineSvg(sparkline, isPos) {
@@ -1057,11 +1194,11 @@
       if (priceEl) priceEl.textContent = isCurrency ? `₺${formatNumber(data.price)}` : formatNumber(data.price);
       if (changeEl) {
         changeEl.className = `text-right text-xs font-num font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
-        changeEl.textContent = `${isPos ? '▲ +' : '▼ '}${formatNumber(data.change)} (%${data.changePercent.toFixed(2)})`;
+        changeEl.textContent = `${isPos ? '▲ +' : '▼ '}${formatNumber(data.change)} (${formatPercentValue(data.changePercent, false)})`;
       }
       if (badgeEl) {
         badgeEl.className = `text-[11px] font-bold font-mono px-2 py-0.5 rounded-full ${isPos ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
-        badgeEl.textContent = `${isPos ? '+' : ''}${data.changePercent.toFixed(2)}%`;
+        badgeEl.textContent = formatPercentValue(data.changePercent);
       }
     }
 
@@ -1087,7 +1224,7 @@
         .sort((a, b) => b.dailyReturn - a.dailyReturn)
         .slice(0, 3)
         .forEach(fund => {
-          items.push({ sym: `${fund.code} Fon`, price: `₺${fund.price.toFixed(2)}`, chg: fund.dailyReturn });
+          items.push({ sym: `${fund.code} Fon`, price: formatFundPrice(fund.price, 2), chg: fund.dailyReturn });
         });
 
       const html = items.map(item => {
@@ -1097,7 +1234,7 @@
           <div class="inline-flex items-center gap-2 px-4 py-0.5 shrink-0 border-r border-slate-800/80 font-mono">
             <span class="font-bold text-slate-300 font-sans">${item.sym}</span>
             <span class="font-semibold text-white">${item.price}</span>
-            <span class="${color} font-bold text-[11px]">${isPos ? '▲ +' : '▼ '}${item.chg.toFixed(2)}%</span>
+            <span class="${color} font-bold text-[11px]">${isPos ? '▲ ' : '▼ '}${formatPercentValue(item.chg)}</span>
           </div>
         `;
       }).join('');
@@ -1142,9 +1279,10 @@
         const isFav = favs.includes(item.symbol);
         const rsiVal = item.rsi14;
         let rsiBadge = '';
-        if (rsiVal !== null && rsiVal !== undefined) {
-          if (rsiVal < 30) rsiBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="RSI Aşırı Satım">RSI ${rsiVal.toFixed(0)} (Alım)</span>`;
-          else if (rsiVal > 70) rsiBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20" title="RSI Aşırı Alım">RSI ${rsiVal.toFixed(0)} (Satış)</span>`;
+        if (rsiVal !== null && rsiVal !== undefined && Number.isFinite(Number(rsiVal))) {
+          const numericRsi = Number(rsiVal);
+          if (numericRsi < 30) rsiBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="RSI Aşırı Satım">RSI ${numericRsi.toFixed(0)} (Alım)</span>`;
+          else if (numericRsi > 70) rsiBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20" title="RSI Aşırı Alım">RSI ${numericRsi.toFixed(0)} (Satış)</span>`;
         }
 
         const sparklineSvg = renderSparklineSvg(item.sparkline, isPos);
@@ -1162,7 +1300,7 @@
                   ${item.bist30 ? '<span class="text-[9px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.2 rounded">B30</span>' : ''}
                 </div>
                 <span class="text-xs font-bold font-mono px-2 py-0.5 rounded-full ${isPos ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
-                  ${isPos ? '+' : ''}${item.changePercent.toFixed(2)}%
+                  ${formatPercentValue(item.changePercent)}
                 </span>
               </div>
 
@@ -1209,8 +1347,10 @@
       tbody.innerHTML = stocks.map(item => {
         const isPos = item.change >= 0;
         const isFav = favs.includes(item.symbol);
-        const w1 = item.returns?.w1 ?? 0;
-        const m1 = item.returns?.m1 ?? 0;
+        const changePercent = Number.isFinite(Number(item.changePercent)) ? Number(item.changePercent) : null;
+        const w1 = item.returns?.w1;
+        const m1 = item.returns?.m1;
+        const rsi = Number.isFinite(Number(item.rsi14)) ? Number(item.rsi14) : null;
 
         return `
           <tr onclick="openStockModal('${item.symbol}')" class="hover:bg-slate-850/60 cursor-pointer transition-colors">
@@ -1223,11 +1363,11 @@
             <td class="py-3 px-4 font-sans text-slate-300 line-clamp-1 max-w-[200px]">${item.name || item.shortName || item.symbol}</td>
             <td class="py-3 px-4 font-sans text-slate-400">${item.sector || 'BIST'}</td>
             <td class="py-3 px-4 text-right font-bold text-white">₺${formatNumber(item.price)}</td>
-            <td class="py-3 px-4 text-right font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${item.changePercent.toFixed(2)}%</td>
-            <td class="py-3 px-4 text-right ${w1 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${w1 >= 0 ? '+' : ''}${w1.toFixed(2)}%</td>
-            <td class="py-3 px-4 text-right ${m1 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m1 >= 0 ? '+' : ''}${m1.toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-bold ${changePercent !== null && changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(changePercent)}</td>
+            <td class="py-3 px-4 text-right ${Number(w1) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(w1)}</td>
+            <td class="py-3 px-4 text-right ${Number(m1) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(m1)}</td>
             <td class="py-3 px-4 text-right text-slate-400">₺${formatNumber(item.dayLow)} - ₺${formatNumber(item.dayHigh)}</td>
-            <td class="py-3 px-4 text-right font-bold ${item.rsi14 < 30 ? 'text-emerald-400' : (item.rsi14 > 70 ? 'text-rose-400' : 'text-slate-300')}">${item.rsi14 ? item.rsi14.toFixed(1) : '-'}</td>
+            <td class="py-3 px-4 text-right font-bold ${rsi !== null && rsi < 30 ? 'text-emerald-400' : (rsi !== null && rsi > 70 ? 'text-rose-400' : 'text-slate-300')}">${rsi === null ? '-' : rsi.toFixed(1)}</td>
             <td class="py-3 px-4 text-right text-slate-400">${formatVolume(item.volume * item.price)}</td>
             <td class="py-3 px-4 text-center">
               <a href="hisse.html?sembol=${item.symbol}" onclick="event.stopPropagation()" class="text-sky-400 hover:text-sky-300 font-semibold text-[11px]">Detay →</a>
@@ -1319,19 +1459,23 @@
 
       // 3. Sorting
       if (sortMode === 'gain_desc') {
-        stocks.sort((a, b) => b.changePercent - a.changePercent);
+        stocks.sort((a, b) => compareNullableNumbers(a.changePercent, b.changePercent, -1));
       } else if (sortMode === 'gain_asc') {
-        stocks.sort((a, b) => a.changePercent - b.changePercent);
+        stocks.sort((a, b) => compareNullableNumbers(a.changePercent, b.changePercent));
       } else if (sortMode === 'volume_desc') {
-        stocks.sort((a, b) => (b.volume * b.price) - (a.volume * a.price));
+        stocks.sort((a, b) => compareNullableNumbers(
+          finiteValue(a.volume) !== null && finiteValue(a.price) !== null ? Number(a.volume) * Number(a.price) : null,
+          finiteValue(b.volume) !== null && finiteValue(b.price) !== null ? Number(b.volume) * Number(b.price) : null,
+          -1
+        ));
       } else if (sortMode === 'price_desc') {
-        stocks.sort((a, b) => b.price - a.price);
+        stocks.sort((a, b) => compareNullableNumbers(a.price, b.price, -1));
       } else if (sortMode === 'price_asc') {
-        stocks.sort((a, b) => a.price - b.price);
+        stocks.sort((a, b) => compareNullableNumbers(a.price, b.price));
       } else if (sortMode === 'rsi_asc') {
-        stocks.sort((a, b) => (a.rsi14 ?? 50) - (b.rsi14 ?? 50));
+        stocks.sort((a, b) => compareNullableNumbers(a.rsi14, b.rsi14));
       } else if (sortMode === 'rsi_desc') {
-        stocks.sort((a, b) => (b.rsi14 ?? 50) - (a.rsi14 ?? 50));
+        stocks.sort((a, b) => compareNullableNumbers(a.rsi14, b.rsi14, -1));
       }
 
       lastFilteredStocks = stocks;
@@ -1436,19 +1580,22 @@
     }
 
     function formatFundSize(val) {
-      if (!val || isNaN(val)) return '-';
+      val = finiteValue(val);
+      if (val === null) return '-';
       if (val >= 1e9) return `₺${(val / 1e9).toFixed(2)} Milyar`;
       if (val >= 1e6) return `₺${(val / 1e6).toFixed(1)} Milyon`;
       return `₺${Number(val).toLocaleString('tr-TR')}`;
     }
 
     function formatFundPrice(val, decimals = 4) {
-      if (val === undefined || val === null || isNaN(val)) return '₺0.0000';
-      return `₺${Number(val).toLocaleString('tr-TR', { minimumFractionDigits: decimals, maximumFractionDigits: 6 })}`;
+      const number = finiteValue(val);
+      if (number === null) return '-';
+      return `₺${number.toLocaleString('tr-TR', { minimumFractionDigits: decimals, maximumFractionDigits: 6 })}`;
     }
 
     function formatFundShares(val) {
-      if (!val || isNaN(val)) return '-';
+      val = finiteValue(val);
+      if (val === null) return '-';
       if (val >= 1e9) return `${(val / 1e9).toFixed(2)} Mr Pay`;
       if (val >= 1e6) return `${(val / 1e6).toFixed(1)} Mn Pay`;
       return `${Number(val).toLocaleString('tr-TR')} Pay`;
@@ -1489,15 +1636,15 @@
 
       // 3. Sorting
       if (sortMode === 'monthly_desc') {
-        funds.sort((a, b) => b.monthlyReturn - a.monthlyReturn);
+        funds.sort((a, b) => compareNullableNumbers(a.monthlyReturn, b.monthlyReturn, -1));
       } else if (sortMode === 'yearly_desc') {
-        funds.sort((a, b) => b.yearlyReturn - a.yearlyReturn);
+        funds.sort((a, b) => compareNullableNumbers(a.yearlyReturn, b.yearlyReturn, -1));
       } else if (sortMode === 'daily_desc') {
-        funds.sort((a, b) => b.dailyReturn - a.dailyReturn);
+        funds.sort((a, b) => compareNullableNumbers(a.dailyReturn, b.dailyReturn, -1));
       } else if (sortMode === 'size_desc') {
-        funds.sort((a, b) => b.totalValue - a.totalValue);
+        funds.sort((a, b) => compareNullableNumbers(a.totalValue, b.totalValue, -1));
       } else if (sortMode === 'price_desc') {
-        funds.sort((a, b) => b.price - a.price);
+        funds.sort((a, b) => compareNullableNumbers(a.price, b.price, -1));
       }
 
       lastFilteredFunds = funds;
@@ -1542,15 +1689,18 @@
 
       container.innerHTML = funds.map(fund => {
         const isFavorite = favoriteFundIds.has(fund.id);
-        const isPos1D = fund.dailyReturn >= 0;
-        const isPos1M = fund.monthlyReturn >= 0;
-        const isPos1Y = fund.yearlyReturn >= 0;
+        const isPos1D = Number.isFinite(Number(fund.dailyReturn)) && fund.dailyReturn !== null && fund.dailyReturn >= 0;
+        const isPos1M = Number.isFinite(Number(fund.monthlyReturn)) && fund.monthlyReturn !== null && fund.monthlyReturn >= 0;
+        const isPos1Y = Number.isFinite(Number(fund.yearlyReturn)) && fund.yearlyReturn !== null && fund.yearlyReturn >= 0;
         const sparklineSvg = renderSparklineSvg(fund.sparkline, isPos1M);
+        const riskLevel = fund.riskLevel !== null && fund.riskLevel !== undefined && Number.isFinite(Number(fund.riskLevel))
+          ? Number(fund.riskLevel)
+          : null;
 
         let riskBadge = '';
-        if (fund.riskLevel <= 2) riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Düşük Risk (1-2)</span>';
-        else if (fund.riskLevel <= 4) riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Orta Risk (3-4)</span>';
-        else riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Yüksek Risk (5-6)</span>';
+        if (riskLevel !== null && riskLevel <= 2) riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Düşük Risk (1-2)</span>';
+        else if (riskLevel !== null && riskLevel <= 4) riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Orta Risk (3-4)</span>';
+        else if (riskLevel !== null) riskBadge = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Yüksek Risk (5-6)</span>';
 
         return `
           <div onclick="openFundModal('${fund.id}')" class="glass-card glass-card-hover p-4 sm:p-5 rounded-2xl transition-all duration-200 cursor-pointer group relative flex flex-col justify-between border border-slate-800/80 hover:border-amber-500/30">
@@ -1584,15 +1734,15 @@
               <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800/60 font-mono text-center">
                 <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-850">
                   <span class="text-[9px] text-slate-500 block">Günlük</span>
-                  <span class="text-[11px] font-bold ${isPos1D ? 'text-emerald-400' : 'text-rose-400'}">${isPos1D ? '+' : ''}${fund.dailyReturn.toFixed(2)}%</span>
+                  <span class="text-[11px] font-bold ${isPos1D ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.dailyReturn)}</span>
                 </div>
                 <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-850">
                   <span class="text-[9px] text-slate-500 block">1 Ay</span>
-                  <span class="text-[11px] font-bold ${isPos1M ? 'text-emerald-400' : 'text-rose-400'}">${isPos1M ? '+' : ''}${fund.monthlyReturn.toFixed(2)}%</span>
+                  <span class="text-[11px] font-bold ${isPos1M ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.monthlyReturn)}</span>
                 </div>
                 <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-850">
                   <span class="text-[9px] text-slate-500 block">1 Yıl</span>
-                  <span class="text-[11px] font-bold ${isPos1Y ? 'text-emerald-400' : 'text-rose-400'}">${isPos1Y ? '+' : ''}${fund.yearlyReturn.toFixed(2)}%</span>
+                  <span class="text-[11px] font-bold ${isPos1Y ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.yearlyReturn)}</span>
                 </div>
               </div>
             </div>
@@ -1616,10 +1766,11 @@
 
       tbody.innerHTML = funds.map(fund => {
         const isFavorite = favoriteFundIds.has(fund.id);
-        const isPos1D = fund.dailyReturn >= 0;
-        const isPos1W = fund.weeklyReturn >= 0;
-        const isPos1M = fund.monthlyReturn >= 0;
-        const isPos1Y = fund.yearlyReturn >= 0;
+        const isPos1D = fund.dailyReturn !== null && Number.isFinite(Number(fund.dailyReturn)) && Number(fund.dailyReturn) >= 0;
+        const isPos1W = fund.weeklyReturn !== null && Number.isFinite(Number(fund.weeklyReturn)) && Number(fund.weeklyReturn) >= 0;
+        const isPos1M = fund.monthlyReturn !== null && Number.isFinite(Number(fund.monthlyReturn)) && Number(fund.monthlyReturn) >= 0;
+        const isPos1Y = fund.yearlyReturn !== null && Number.isFinite(Number(fund.yearlyReturn)) && Number(fund.yearlyReturn) >= 0;
+        const riskLevel = finiteValue(fund.riskLevel);
 
         return `
           <tr onclick="openFundModal('${fund.id}')" class="hover:bg-slate-850/60 cursor-pointer transition-colors">
@@ -1632,13 +1783,13 @@
               <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${fund.category}</span>
             </td>
             <td class="py-3 px-4 text-right font-bold text-white font-num">${formatFundPrice(fund.price, 4)}</td>
-            <td class="py-3 px-4 text-right font-bold ${isPos1D ? 'text-emerald-400' : 'text-rose-400'}">${isPos1D ? '+' : ''}${fund.dailyReturn.toFixed(2)}%</td>
-            <td class="py-3 px-4 text-right ${isPos1W ? 'text-emerald-400' : 'text-rose-400'}">${isPos1W ? '+' : ''}${fund.weeklyReturn.toFixed(2)}%</td>
-            <td class="py-3 px-4 text-right font-bold ${isPos1M ? 'text-emerald-400' : 'text-rose-400'}">${isPos1M ? '+' : ''}${fund.monthlyReturn.toFixed(2)}%</td>
-            <td class="py-3 px-4 text-right font-bold ${isPos1Y ? 'text-emerald-400' : 'text-rose-400'}">${isPos1Y ? '+' : ''}${fund.yearlyReturn.toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-bold ${isPos1D ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.dailyReturn)}</td>
+            <td class="py-3 px-4 text-right ${isPos1W ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.weeklyReturn)}</td>
+            <td class="py-3 px-4 text-right font-bold ${isPos1M ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.monthlyReturn)}</td>
+            <td class="py-3 px-4 text-right font-bold ${isPos1Y ? 'text-emerald-400' : 'text-rose-400'}">${formatPercentValue(fund.yearlyReturn)}</td>
             <td class="py-3 px-4 text-right text-slate-400 font-num">${formatFundSize(fund.totalValue)}</td>
             <td class="py-3 px-4 text-center">
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${fund.riskLevel <= 2 ? 'bg-emerald-500/10 text-emerald-400' : (fund.riskLevel <= 4 ? 'bg-sky-500/10 text-sky-400' : 'bg-amber-500/10 text-amber-400')}">${fund.riskLevel}/7</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${riskLevel === null ? 'bg-slate-800 text-slate-400' : (riskLevel <= 2 ? 'bg-emerald-500/10 text-emerald-400' : (riskLevel <= 4 ? 'bg-sky-500/10 text-sky-400' : 'bg-amber-500/10 text-amber-400'))}">${riskLevel === null ? '-' : `${riskLevel}/7`}</span>
             </td>
             <td class="py-3 px-4 text-center">
               <button onclick="toggleFundFavorite('${fund.id}', event)" class="text-amber-400 hover:text-amber-300 font-semibold text-[11px] mr-2" title="${isFavorite ? 'Takip listesinden çıkar' : 'Takip listesine ekle'}">
@@ -1692,10 +1843,16 @@
 
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      const riskRateInput = document.getElementById('fundRiskFreeRate');
+      if (riskRateInput) riskRateInput.value = String(currentRiskFreeRate);
 
       document.getElementById('fundModalCode').textContent = fund.code;
       document.getElementById('fundModalCategory').textContent = fund.category;
-      document.getElementById('fundModalRisk').textContent = `Risk: ${fund.riskLevel}/7`;
+      document.getElementById('fundModalRisk').textContent = fund.riskLevel !== null
+        && fund.riskLevel !== undefined && fund.riskLevel !== ''
+        && Number.isFinite(Number(fund.riskLevel))
+        ? `Risk: ${fund.riskLevel}/7`
+        : 'Risk: -';
       document.getElementById('fundModalName').textContent = fund.name;
       document.getElementById('fundModalCompany').textContent = fund.company;
       document.getElementById('fundModalPrice').textContent = formatFundPrice(fund.price, 6);
@@ -1723,7 +1880,10 @@
       if (sharesEl) sharesEl.textContent = formatFundShares(fund.sharesCount);
 
       const invEl = document.getElementById('fundModalInvestors');
-      if (invEl) invEl.textContent = `${Number(fund.investorCount || 0).toLocaleString('tr-TR')} kişi`;
+      if (invEl) invEl.textContent = fund.investorCount !== null && fund.investorCount !== undefined
+        && fund.investorCount !== '' && Number.isFinite(Number(fund.investorCount))
+        ? `${Number(fund.investorCount).toLocaleString('tr-TR')} kişi`
+        : '-';
 
       const valEl = document.getElementById('fundModalValuation');
       if (valEl) {
@@ -1742,6 +1902,11 @@
       const formatRet = (elId, val) => {
         const el = document.getElementById(elId);
         if (!el) return;
+        if (val === null || val === undefined || !Number.isFinite(Number(val))) {
+          el.textContent = '-';
+          return;
+        }
+        val = Number(val);
         const isPos = val >= 0;
         el.className = `text-xs font-bold font-num mt-1 block ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
         el.textContent = `${isPos ? '+' : ''}${val.toFixed(2)}%`;
@@ -1777,6 +1942,7 @@
 
       try {
         const historyTools = await import('./src/fund-history.js');
+        await loadFinancialAnalysisTools();
         fundHistoryFilterByDays = historyTools.filterFundHistoryByDays;
         if (!fundHistoryCache[id]) {
           const historyResponse = await fetch(`data/fund-history/${encodeURIComponent(id)}.json`);
@@ -1791,6 +1957,7 @@
         }
 
         if (activeModalFundCode !== id) return;
+        renderAnalysisPanel('fund', fundHistoryCache[id], false);
         renderFundModalChart();
         renderFundMetricsCharts();
       } catch (error) {
@@ -1820,7 +1987,13 @@
       const nextFavorites = favorites.includes(favoriteKey)
         ? favorites.filter(key => key !== favoriteKey)
         : [...favorites, favoriteKey];
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(nextFavorites));
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(nextFavorites));
+      } catch (error) {
+        console.error('Fon takip listesi kaydedilemedi:', error);
+        showToast('Fon takip listesi tarayıcıya kaydedilemedi.', 'error');
+        return;
+      }
       updateFavCount();
       renderFundCategoryTabs(Object.values(globalData?.funds || {}));
       applyFundFilters();
@@ -1964,6 +2137,7 @@
 
       const latestDate = new Date(validHistory[validHistory.length - 1].timestamp);
       const chartData = fundHistoryFilterByDays(validHistory, currentFundChartDays);
+      if (financialAnalysisTools) renderAnalysisPanel('fund', validHistory, false);
       const historyRangeEl = document.getElementById('fundModalHistoryRange');
       if (historyRangeEl) historyRangeEl.textContent = `Mevcut veri aralığı: ${validHistory.length} iş günü`;
       if (chartData.length === 0) {
@@ -2377,7 +2551,9 @@
         // 1. Hero Indices & Metals
         applyIndex('xu100', globalData.indices?.XU100);
         if (globalData.indices?.XU100) {
-          document.getElementById('xu100Rsi').textContent = globalData.indices.XU100.rsi14 ? globalData.indices.XU100.rsi14.toFixed(1) : '-';
+          document.getElementById('xu100Rsi').textContent = finiteValue(globalData.indices.XU100.rsi14) === null
+            ? '-'
+            : Number(globalData.indices.XU100.rsi14).toFixed(1);
           document.getElementById('xu100Range').textContent = `G: ${formatNumber(globalData.indices.XU100.dayLow)} - ${formatNumber(globalData.indices.XU100.dayHigh)}`;
         }
         applyIndex('xu030', globalData.indices?.XU030);
@@ -2493,6 +2669,8 @@
     async function openAssetModal(identifier, type = 'stock') {
       activeModalSymbol = identifier;
       activeModalType = type;
+      modalCurrentDays = 30;
+      activeModalHistory = [];
 
       let item = null;
       if (type === 'index') {
@@ -2504,6 +2682,14 @@
 
       document.getElementById('stockModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      const riskRateInput = document.getElementById('modalRiskFreeRate');
+      if (riskRateInput) riskRateInput.value = String(currentRiskFreeRate);
+      document.querySelectorAll('.modal-time-btn').forEach(button => {
+        const isSelected = Number(button.getAttribute('onclick')?.match(/\d+/)?.[0]) === modalCurrentDays;
+        button.className = isSelected
+          ? 'modal-time-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold'
+          : 'modal-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      });
 
       const isIndex = type === 'index';
       const isAltin = identifier === 'ALTIN';
@@ -2531,15 +2717,15 @@
 
       // Change
       document.getElementById('modalChange').className = `text-sm font-semibold font-num ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('modalChange').textContent = `${isPos ? '▲ +' : '▼ '}${prefix}${formatNumber(item.change)} (%${(item.changePercent || 0).toFixed(2)})`;
+      document.getElementById('modalChange').textContent = `${isPos ? '▲ +' : '▼ '}${prefix}${formatNumber(item.change)} (${formatPercentValue(item.changePercent, false)})`;
 
       // Badge
       const badge = document.getElementById('modalBadge');
       badge.className = `text-xs font-bold font-mono px-3 py-1 rounded-full ${isPos ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
-      badge.textContent = `${isPos ? '+' : ''}${(item.changePercent || 0).toFixed(2)}%`;
+      badge.textContent = formatPercentValue(item.changePercent);
 
       // 52-Week High / Low
-      const histCloses = (item.history || []).map(h => typeof h.close === 'number' ? h.close : (typeof h === 'number' ? h : item.price));
+      const histCloses = (item.history || []).map(h => typeof h.close === 'number' ? h.close : (typeof h === 'number' ? h : null)).filter(Number.isFinite);
       const high52 = item.fiftyTwoWeekHigh || (histCloses.length > 0 ? Math.max(...histCloses) : item.price);
       const low52 = item.fiftyTwoWeekLow || (histCloses.length > 0 ? Math.min(...histCloses) : item.price);
       document.getElementById('modalHigh52').textContent = `${prefix}${formatNumber(high52)}${suffix}`;
@@ -2547,8 +2733,10 @@
 
       // RSI & Volume
       const rsiVal = item.rsi14 ?? item.rsi;
-      document.getElementById('modalRsi').textContent = rsiVal ? `${Number(rsiVal).toFixed(1)}` : '-';
-      document.getElementById('modalVolume').textContent = item.volume ? formatVolume(item.volume) : (isAltin ? 'Spot Piyasa' : '-');
+      document.getElementById('modalRsi').textContent = rsiVal !== null && rsiVal !== undefined && Number.isFinite(Number(rsiVal)) ? `${Number(rsiVal).toFixed(1)}` : '-';
+      document.getElementById('modalVolume').textContent = item.volume !== null && item.volume !== undefined
+        ? formatVolume(item.volume)
+        : (isAltin ? 'Spot Piyasa' : '-');
 
       // Deep Link
       const deepLink = document.getElementById('modalDeepLink');
@@ -2578,6 +2766,15 @@
         }
       }
 
+      if (activeModalSymbol !== identifier || activeModalType !== type) return;
+      try {
+        const tools = await loadFinancialAnalysisTools();
+        activeModalHistory = tools.normalizeFundHistory(item.history || []);
+        renderAnalysisPanel('modal', activeModalHistory, true, item.price);
+      } catch (error) {
+        console.warn('Varlık analiz modülü yüklenemedi:', error);
+        document.getElementById('modalCrossSignal').textContent = 'Analiz verisi yüklenemedi.';
+      }
       renderModalChart();
     }
 
@@ -2603,6 +2800,7 @@
     }
 
     function setModalChartFilter(days, btnEl) {
+      if (![7, 30, 90, 180, 365].includes(days)) return;
       modalCurrentDays = days;
       document.querySelectorAll('.modal-time-btn').forEach(b => {
         b.className = 'modal-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
@@ -2618,11 +2816,28 @@
       } else {
         asset = globalData?.stocks?.[activeModalSymbol];
       }
-      if (!asset || !asset.history || asset.history.length === 0) return;
+      const status = document.getElementById('modalChartStatus');
+      if (!asset || !activeModalHistory.length) {
+        if (modalChartInstance) {
+          modalChartInstance.destroy();
+          modalChartInstance = null;
+        }
+        if (status) status.textContent = 'Bu varlık için tarihsel fiyat verisi bulunamadı.';
+        return;
+      }
+      if (!financialAnalysisTools) {
+        if (status) status.textContent = 'Analiz modülü yüklenemedi.';
+        return;
+      }
 
-      const sliceData = asset.history.slice(-modalCurrentDays);
-      const labels = sliceData.map(h => h.date);
-      const prices = sliceData.map(h => typeof h.close === 'number' ? h.close : h);
+      const sliceData = financialAnalysisTools.filterFundHistoryByDays(activeModalHistory, modalCurrentDays);
+      const labels = sliceData.map(item => item.date);
+      const prices = sliceData.map(item => item.close);
+      if (!labels.length) {
+        if (status) status.textContent = 'Seçilen dönem için fiyat verisi bulunamadı.';
+        return;
+      }
+      if (status) status.textContent = '';
       const isPos = (asset.change || 0) >= 0;
       const isAltin = activeModalSymbol === 'ALTIN';
       const isIndex = activeModalType === 'index';
@@ -2676,6 +2891,8 @@
               borderWidth: 1,
               padding: 10,
               displayColors: false,
+              position: 'nearest',
+              clamp: true,
               callbacks: {
                 label: (c) => `${valPrefix}${c.parsed.y.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${unitStr}`
               }
@@ -2684,7 +2901,17 @@
           scales: {
             x: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
-              ticks: { color: '#64748b', maxTicksLimit: 8, font: { family: 'JetBrains Mono', size: 10 } }
+              ticks: {
+                color: '#64748b',
+                maxTicksLimit: Math.min(8, labels.length),
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: value => {
+                  const date = new Date(`${labels[Number(value)]}T00:00:00Z`);
+                  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', {
+                    day: '2-digit', month: 'short', timeZone: 'UTC'
+                  }).format(date).replace(/\./g, '');
+                }
+              }
             },
             y: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
