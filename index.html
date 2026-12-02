@@ -1844,11 +1844,13 @@
       cutoffDate.setUTCDate(cutoffDate.getUTCDate() - currentFundChartDays);
       const chartData = history.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
       const labels = chartData.map(item => item.date);
-      const investors = chartData.map(item => Number(item.investorCount));
+      const investors = chartData.map(item => Number.isFinite(item.investorCount) ? item.investorCount : null);
       const netFlows = chartData.map((item, index) => {
-        if (Number.isFinite(Number(item.cashFlow))) return Number(item.cashFlow);
-        if (index === 0 || !Number.isFinite(Number(item.totalValue)) || !Number.isFinite(Number(chartData[index - 1].totalValue))) return null;
-        return Number(item.totalValue) - Number(chartData[index - 1].totalValue);
+        if (Number.isFinite(item.cashFlow)) return item.cashFlow;
+        if (index === 0 || !Number.isFinite(item.totalValue) || !Number.isFinite(chartData[index - 1].totalValue)) return null;
+        const previous = chartData[index - 1];
+        if (!Number.isFinite(item.close) || !Number.isFinite(previous.close) || previous.close <= 0) return null;
+        return item.totalValue - (previous.totalValue * (item.close / previous.close));
       });
       destroyFundMetricsCharts();
 

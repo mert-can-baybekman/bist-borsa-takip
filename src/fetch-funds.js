@@ -72,6 +72,23 @@ function calcReturn(price, basePrice) {
   return basePrice > 0 ? ((price - basePrice) / basePrice) * 100 : 0;
 }
 
+function finiteMetric(value) {
+  return value === null || value === undefined || value === '' || !Number.isFinite(Number(value))
+    ? null
+    : Number(value);
+}
+
+export function deriveFundCashFlow(current, previous) {
+  const currentValue = finiteMetric(current?.totalValue);
+  const previousValue = finiteMetric(previous?.totalValue);
+  const currentPrice = finiteMetric(current?.close);
+  const previousPrice = finiteMetric(previous?.close);
+  if (![currentValue, previousValue, currentPrice, previousPrice].every(Number.isFinite) || previousPrice <= 0) {
+    return null;
+  }
+  return currentValue - (previousValue * (currentPrice / previousPrice));
+}
+
 function priorFundIndex(previousFunds) {
   const result = new Map();
   for (const fund of Object.values(previousFunds || {})) {
@@ -176,9 +193,9 @@ function normalizeHistoryRow(row, kind) {
     kind,
     date,
     close,
-    sharesCount: Number.isFinite(Number(row.tedPaySayisi)) ? Number(row.tedPaySayisi) : null,
-    investorCount: Number.isFinite(Number(row.kisiSayisi)) ? Number(row.kisiSayisi) : null,
-    totalValue: Number.isFinite(Number(row.portfoyBuyukluk)) ? Number(row.portfoyBuyukluk) : null
+    sharesCount: finiteMetric(row.tedPaySayisi),
+    investorCount: finiteMetric(row.kisiSayisi),
+    totalValue: finiteMetric(row.portfoyBuyukluk)
   };
 }
 
@@ -349,6 +366,11 @@ export async function fetchTefasFunds(previousFunds = {}, {
       });
     }
     const sortedHistory = [...mergedByDate.values()];
+    for (let index = 0; index < sortedHistory.length; index += 1) {
+      const item = sortedHistory[index];
+      if (item.cashFlow !== null && item.cashFlow !== undefined) continue;
+      item.cashFlow = index > 0 ? deriveFundCashFlow(item, sortedHistory[index - 1]) : null;
+    }
     if (sortedHistory.length === 0) continue;
 
     const latest = sortedHistory[sortedHistory.length - 1];

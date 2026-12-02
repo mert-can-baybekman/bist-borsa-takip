@@ -3,7 +3,26 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { FUNDS_CONFIG } from '../src/funds-config.js';
-import { isQualifiedInvestorFund } from '../src/fetch-funds.js';
+import { deriveFundCashFlow, isQualifiedInvestorFund } from '../src/fetch-funds.js';
+
+test('deriveFundCashFlow removes the price-return effect from portfolio growth', () => {
+  assert.equal(
+    deriveFundCashFlow({ totalValue: 1200, close: 12 }, { totalValue: 1000, close: 10 }),
+    0
+  );
+  assert.equal(
+    deriveFundCashFlow({ totalValue: 1300, close: 12 }, { totalValue: 1000, close: 10 }),
+    100
+  );
+  assert.equal(
+    deriveFundCashFlow({ totalValue: 1300, close: 12 }, { totalValue: 1000, close: 0 }),
+    null
+  );
+  assert.equal(
+    deriveFundCashFlow({ totalValue: null, close: 12 }, { totalValue: 1000, close: 10 }),
+    null
+  );
+});
 
 test('data.json exists and adheres to the production schema', () => {
   assert.ok(fs.existsSync('./data.json'), 'data.json must exist');
