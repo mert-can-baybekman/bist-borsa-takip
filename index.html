@@ -808,6 +808,7 @@
             <button onclick="setFundChartFilter(365, this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">1Y</button>
           </div>
         </div>
+        <p id="fundModalHistoryRange" class="text-[10px] text-slate-500" aria-live="polite"></p>
         <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-4 h-64 sm:h-72 relative">
           <canvas id="fundModalChartCanvas"></canvas>
           <p id="fundModalChartStatus" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none">
@@ -1649,6 +1650,30 @@
       }).join('');
     }
 
+    function calculateFundModalMetrics(fund) {
+      const funds = Object.values(globalData?.funds || {});
+      const categoryFunds = funds
+        .filter(item => item.category === fund.category)
+        .sort((a, b) => (Number(b.totalValue) || 0) - (Number(a.totalValue) || 0)
+          || String(a.code).localeCompare(String(b.code)));
+      const categoryIndex = categoryFunds.findIndex(item => item.id === fund.id);
+      const totalPortfolioSize = funds.reduce((total, item) => {
+        const value = Number(item.totalValue);
+        return total + (Number.isFinite(value) && value > 0 ? value : 0);
+      }, 0);
+      const fundSize = typeof fund.totalValue === 'number' && Number.isFinite(fund.totalValue)
+        ? fund.totalValue
+        : null;
+
+      return {
+        categoryRank: categoryIndex >= 0 ? categoryIndex + 1 : null,
+        categoryTotal: categoryFunds.length,
+        marketShare: Number.isFinite(fundSize) && totalPortfolioSize > 0
+          ? (fundSize / totalPortfolioSize) * 100
+          : null
+      };
+    }
+
     async function openFundModal(id) {
       const fund = globalData?.funds?.[id];
       if (!fund) return;
@@ -1679,10 +1704,15 @@
       if (statusEl) statusEl.textContent = fund.tefasStatus || "TEFAS'ta İşlem Görüyor";
 
       const rankEl = document.getElementById('fundModalRank');
-      if (rankEl) rankEl.textContent = fund.categoryRank ? `${fund.categoryRank} / ${fund.categoryTotal || '-'}` : '-';
+      const modalMetrics = calculateFundModalMetrics(fund);
+      if (rankEl) rankEl.textContent = modalMetrics.categoryRank
+        ? `${modalMetrics.categoryRank} / ${modalMetrics.categoryTotal}`
+        : '-';
 
       const shareEl = document.getElementById('fundModalMarketShare');
-      if (shareEl) shareEl.textContent = (fund.marketShare !== null && fund.marketShare !== undefined) ? `%${fund.marketShare.toFixed(2)}` : '-';
+      if (shareEl) shareEl.textContent = modalMetrics.marketShare !== null
+        ? `%${modalMetrics.marketShare.toFixed(2)}`
+        : '-';
 
       const sharesEl = document.getElementById('fundModalShares');
       if (sharesEl) sharesEl.textContent = formatFundShares(fund.sharesCount);
@@ -1738,6 +1768,8 @@
 
       const chartStatus = document.getElementById('fundModalChartStatus');
       if (chartStatus) chartStatus.textContent = 'TEFAS geçmiş verileri yükleniyor...';
+      const historyRangeEl = document.getElementById('fundModalHistoryRange');
+      if (historyRangeEl) historyRangeEl.textContent = '';
       if (fundModalChartInstance) {
         fundModalChartInstance.destroy();
         fundModalChartInstance = null;
@@ -1824,6 +1856,18 @@
       renderFundMetricsCharts();
     }
 
+    function formatFundChartDate(dateString, latestYear, forceYear = false) {
+      const date = new Date(`${dateString}T00:00:00Z`);
+      if (Number.isNaN(date.getTime())) return dateString;
+      const options = {
+        day: '2-digit',
+        month: 'short',
+        timeZone: 'UTC'
+      };
+      if (forceYear || date.getUTCFullYear() !== latestYear) options.year = '2-digit';
+      return new Intl.DateTimeFormat('tr-TR', options).format(date).replace(/\./g, '');
+    }
+
     function destroyFundMetricsCharts() {
       if (fundInvestorsChartInstance) {
         fundInvestorsChartInstance.destroy();
@@ -1841,7 +1885,7 @@
 
       const latestDate = new Date(`${history[history.length - 1].date}T00:00:00Z`);
       const cutoffDate = new Date(latestDate);
-      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - currentFundChartDays);
+      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - (currentFundChartDays - 1));
       const chartData = history.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
       const labels = chartData.map(item => item.date);
       const investors = chartData.map(item => Number.isFinite(item.investorCount) ? item.investorCount : null);
@@ -1907,13 +1951,31 @@
         return;
       }
 
-      const latestDate = new Date(`${history[history.length - 1].date}T00:00:00Z`);
+      const validHistory = history
+        .filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && Number.isFinite(item.close) && item.close > 0)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (validHistory.length === 0) {
+        if (chartStatus) chartStatus.textContent = 'Bu fon için geçerli TEFAS geçmiş fiyatı bulunamadı.';
+        return;
+      }
+
+      const latestDate = new Date(`${validHistory[validHistory.length - 1].date}T00:00:00Z`);
       const cutoffDate = new Date(latestDate);
-      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - currentFundChartDays);
-      const chartData = history.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
-      if (chartData.length === 0) return;
+      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - (currentFundChartDays - 1));
+      const chartData = validHistory.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
+      const historyRangeEl = document.getElementById('fundModalHistoryRange');
+      if (historyRangeEl) historyRangeEl.textContent = `Mevcut veri aralığı: ${validHistory.length} iş günü`;
+      if (chartData.length === 0) {
+        if (fundModalChartInstance) {
+          fundModalChartInstance.destroy();
+          fundModalChartInstance = null;
+        }
+        if (chartStatus) chartStatus.textContent = 'Seçilen dönem için fiyat verisi bulunamadı.';
+        return;
+      }
       const labels = chartData.map(item => item.date);
       const prices = chartData.map(item => item.close);
+      const latestYear = latestDate.getUTCFullYear();
       const isPositive = prices[prices.length - 1] >= prices[0];
       const selectedPeriodChange = prices[prices.length - 1] - prices[0];
       const selectedPeriodReturn = prices[0] > 0 ? (selectedPeriodChange / prices[0]) * 100 : 0;
@@ -1959,6 +2021,8 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              position: 'nearest',
+              clamp: true,
               backgroundColor: '#0c121e',
               titleColor: '#94a3b8',
               bodyColor: '#f8fafc',
@@ -1967,6 +2031,9 @@
               padding: 10,
               displayColors: false,
               callbacks: {
+                title: contexts => contexts.length
+                  ? formatFundChartDate(contexts[0].label, latestYear, true)
+                  : '',
                 label: context => `₺${context.parsed.y.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`
               }
             }
@@ -1974,7 +2041,18 @@
           scales: {
             x: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
-              ticks: { color: '#64748b', maxTicksLimit: 8, font: { family: 'JetBrains Mono', size: 10 } }
+              ticks: {
+                color: '#64748b',
+                autoSkip: true,
+                maxTicksLimit: Math.min(8, labels.length),
+                minRotation: 0,
+                maxRotation: 0,
+                callback: value => {
+                  const dateLabel = labels[Number(value)];
+                  return dateLabel ? formatFundChartDate(dateLabel, latestYear) : '';
+                },
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
             },
             y: {
               grid: { color: 'rgba(30, 41, 59, 0.4)' },
