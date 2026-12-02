@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { FUNDS_CONFIG } from '../src/funds-config.js';
 import { deriveFundCashFlow, isQualifiedInvestorFund } from '../src/fetch-funds.js';
+import { filterFundHistoryByDays, normalizeFundHistory, parseTurkishOrIsoDate } from '../src/fund-history.js';
 
 test('deriveFundCashFlow removes the price-return effect from portfolio growth', () => {
   assert.equal(
@@ -22,6 +23,36 @@ test('deriveFundCashFlow removes the price-return effect from portfolio growth',
     deriveFundCashFlow({ totalValue: null, close: 12 }, { totalValue: 1000, close: 10 }),
     null
   );
+});
+
+test('mixed ISO and Turkish fund dates retain the full selected calendar range', () => {
+  const tradingDates = [];
+  const cursor = new Date(Date.UTC(2026, 11, 2));
+  while (tradingDates.length < 256) {
+    const weekday = cursor.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) tradingDates.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  const source = tradingDates.map((isoDate, index) => {
+    const [year, month, day] = isoDate.split('-');
+    const date = index % 2 === 0 ? isoDate : `${day}.${month}.${year}`;
+    return { date, close: 1 + index / 100 };
+  });
+  const history = normalizeFundHistory(source);
+
+  assert.equal(parseTurkishOrIsoDate('02.12.2026').toISOString(), '2026-12-02T00:00:00.000Z');
+  assert.equal(parseTurkishOrIsoDate('2026-12-02').toISOString(), '2026-12-02T00:00:00.000Z');
+  assert.equal(parseTurkishOrIsoDate('31.02.2026'), null);
+  assert.equal(history.length, 256);
+  assert.ok(history.every((item, index) => index === 0 || history[index - 1].timestamp < item.timestamp));
+  assert.ok(filterFundHistoryByDays(history, 7).length >= 5);
+  assert.ok(filterFundHistoryByDays(history, 30).length >= 20);
+  assert.ok(filterFundHistoryByDays(history, 30).length <= 22);
+  assert.ok(filterFundHistoryByDays(history, 90).length >= 60);
+  assert.ok(filterFundHistoryByDays(history, 90).length <= 65);
+  assert.ok(filterFundHistoryByDays(history, 180).length >= 125);
+  assert.equal(filterFundHistoryByDays(history, 365).length, 256);
 });
 
 test('data.json exists and adheres to the production schema', () => {

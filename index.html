@@ -801,11 +801,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h4 class="text-[11px] font-bold uppercase text-slate-400 tracking-wider font-mono">Geçmiş Birim Pay Değeri</h4>
           <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
-            <button onclick="setFundChartFilter(7, this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">1H</button>
-            <button onclick="setFundChartFilter(30, this)" class="fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">1A</button>
-            <button onclick="setFundChartFilter(90, this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">3A</button>
-            <button onclick="setFundChartFilter(180, this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">6A</button>
-            <button onclick="setFundChartFilter(365, this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">1Y</button>
+            <button data-days="7" onclick="setFundChartFilter(this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">1H</button>
+            <button data-days="30" onclick="setFundChartFilter(this)" class="fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">1A</button>
+            <button data-days="90" onclick="setFundChartFilter(this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">3A</button>
+            <button data-days="180" onclick="setFundChartFilter(this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">6A</button>
+            <button data-days="365" onclick="setFundChartFilter(this)" class="fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">1Y</button>
           </div>
         </div>
         <p id="fundModalHistoryRange" class="text-[10px] text-slate-500" aria-live="polite"></p>
@@ -940,6 +940,7 @@
     let fundInvestorsChartInstance = null;
     let fundCashFlowChartInstance = null;
     const fundHistoryCache = {};
+    let fundHistoryFilterByDays = null;
     let pendingFundId = new URLSearchParams(window.location.search).get('fon');
 
     let modalChartInstance = null;
@@ -1758,13 +1759,7 @@
         kapEl.href = fund.kapUrl || 'https://www.kap.org.tr';
       }
 
-      document.querySelectorAll('.fund-time-btn').forEach(button => {
-        button.className = 'fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
-      });
-      const defaultFundTimeButton = document.querySelector('.fund-time-btn[onclick="setFundChartFilter(30, this)"]');
-      if (defaultFundTimeButton) {
-        defaultFundTimeButton.className = 'fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold';
-      }
+      syncFundChartFilterSelection(30);
 
       const chartStatus = document.getElementById('fundModalChartStatus');
       if (chartStatus) chartStatus.textContent = 'TEFAS geçmiş verileri yükleniyor...';
@@ -1777,6 +1772,8 @@
       destroyFundMetricsCharts();
 
       try {
+        const historyTools = await import('./src/fund-history.js');
+        fundHistoryFilterByDays = historyTools.filterFundHistoryByDays;
         if (!fundHistoryCache[id]) {
           const historyResponse = await fetch(`data/fund-history/${encodeURIComponent(id)}.json`);
           if (!historyResponse.ok) {
@@ -1786,9 +1783,7 @@
           if (!Array.isArray(historyData.history)) {
             throw new Error('Fon geçmiş verisi beklenen formatta değil');
           }
-          fundHistoryCache[id] = historyData.history.filter(item =>
-            item && typeof item.date === 'string' && Number.isFinite(item.close) && item.close > 0
-          );
+          fundHistoryCache[id] = historyTools.normalizeFundHistory(historyData.history);
         }
 
         if (activeModalFundCode !== id) return;
@@ -1846,12 +1841,19 @@
       }
     }
 
-    function setFundChartFilter(days, btnEl) {
+    function syncFundChartFilterSelection(days) {
       currentFundChartDays = days;
       document.querySelectorAll('.fund-time-btn').forEach(button => {
-        button.className = 'fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+        button.className = Number(button.dataset.days) === days
+          ? 'fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold'
+          : 'fund-time-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
       });
-      btnEl.className = 'fund-time-btn px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold';
+    }
+
+    function setFundChartFilter(btnEl) {
+      const days = Number(btnEl?.dataset.days);
+      if (![7, 30, 90, 180, 365].includes(days)) return;
+      syncFundChartFilterSelection(days);
       renderFundModalChart();
       renderFundMetricsCharts();
     }
@@ -1881,12 +1883,9 @@
 
     function renderFundMetricsCharts() {
       const history = fundHistoryCache[activeModalFundCode];
-      if (!Array.isArray(history) || history.length === 0) return;
+      if (!Array.isArray(history) || history.length === 0 || !fundHistoryFilterByDays) return;
 
-      const latestDate = new Date(`${history[history.length - 1].date}T00:00:00Z`);
-      const cutoffDate = new Date(latestDate);
-      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - (currentFundChartDays - 1));
-      const chartData = history.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
+      const chartData = fundHistoryFilterByDays(history, currentFundChartDays);
       const labels = chartData.map(item => item.date);
       const investors = chartData.map(item => Number.isFinite(item.investorCount) ? item.investorCount : null);
       const netFlows = chartData.map((item, index) => {
@@ -1946,23 +1945,21 @@
       const fund = globalData?.funds?.[activeModalFundCode];
       const history = fundHistoryCache[activeModalFundCode];
       const chartStatus = document.getElementById('fundModalChartStatus');
-      if (!Array.isArray(history) || history.length === 0) {
+      if (!Array.isArray(history) || history.length === 0 || !fundHistoryFilterByDays) {
         if (chartStatus) chartStatus.textContent = 'Bu fon için TEFAS geçmiş fiyat verisi bulunamadı.';
         return;
       }
 
       const validHistory = history
-        .filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && Number.isFinite(item.close) && item.close > 0)
-        .sort((a, b) => a.date.localeCompare(b.date));
+        .filter(item => item && Number.isFinite(item.timestamp) && Number.isFinite(item.close) && item.close > 0)
+        .sort((a, b) => a.timestamp - b.timestamp);
       if (validHistory.length === 0) {
         if (chartStatus) chartStatus.textContent = 'Bu fon için geçerli TEFAS geçmiş fiyatı bulunamadı.';
         return;
       }
 
-      const latestDate = new Date(`${validHistory[validHistory.length - 1].date}T00:00:00Z`);
-      const cutoffDate = new Date(latestDate);
-      cutoffDate.setUTCDate(cutoffDate.getUTCDate() - (currentFundChartDays - 1));
-      const chartData = validHistory.filter(item => new Date(`${item.date}T00:00:00Z`) >= cutoffDate);
+      const latestDate = new Date(validHistory[validHistory.length - 1].timestamp);
+      const chartData = fundHistoryFilterByDays(validHistory, currentFundChartDays);
       const historyRangeEl = document.getElementById('fundModalHistoryRange');
       if (historyRangeEl) historyRangeEl.textContent = `Mevcut veri aralığı: ${validHistory.length} iş günü`;
       if (chartData.length === 0) {
