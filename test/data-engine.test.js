@@ -68,13 +68,17 @@ test('mixed ISO and Turkish fund dates retain the full selected calendar range',
 
 test('GitHub Pages artifact includes the fund analysis pages and modules', () => {
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf-8');
-  assert.match(workflow, /src\/fund-themes\.js _site\/src\//);
+  assert.match(workflow, /src\/fund-themes\.js src\/fund-theme-history\.js src\/model-portfolios\.js _site\/src\//);
+  assert.match(workflow, /test -s _site\/src\/fund-theme-history\.js/);
   assert.match(workflow, /test -s _site\/src\/financial-analysis\.js/);
   assert.match(workflow, /karsilastirma\.html/);
+  assert.match(workflow, /model-portfoy\.html/);
+  assert.match(workflow, /src\/model-portfolios\.js _site\/src\//);
   assert.match(workflow, /fon-detay\.html/);
   assert.match(workflow, /fon-temalar\.html/);
   assert.ok(fs.existsSync('fon-detay.html'), 'Fund detail page must exist');
   assert.ok(fs.existsSync('fon-temalar.html'), 'Fund themes page must exist');
+  assert.ok(fs.existsSync('model-portfoy.html'), 'Model portfolios page must exist');
 });
 
 test('data.json exists and adheres to the production schema', () => {

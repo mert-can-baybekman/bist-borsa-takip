@@ -12,7 +12,7 @@
     "dev": "node index.js",
     "serve": "node server.js",
     "fetch": "node fetch-data.js",
-    "test": "node --test test/indicators.test.js test/data-engine.test.js test/financial-analysis.test.js test/fetch-funds.test.js test/fund-themes.test.js",
+    "test": "node --test test/indicators.test.js test/data-engine.test.js test/financial-analysis.test.js test/fetch-funds.test.js test/fund-themes.test.js test/fund-theme-history.test.js test/model-portfolios.test.js",
     "newsletter": "node send-newsletter.js"
   },
   "keywords": [

@@ -62,12 +62,14 @@ jobs:
       - name: Dagitim Dizinini Hazirla (_site)
         run: |
           mkdir -p _site
-          cp -r index.html fon-detay.html fon-siralama.html fon-temalar.html hisse.html portfoy.html hesaplayici.html karsilastirma.html abone.html favicon.svg favicon.png favicon.ico apple-touch-icon.png data.json data _site/
+          cp -r index.html fon-detay.html fon-siralama.html fon-temalar.html hisse.html portfoy.html hesaplayici.html karsilastirma.html model-portfoy.html abone.html favicon.svg favicon.png favicon.ico apple-touch-icon.png data.json data _site/
           mkdir -p _site/src
-          cp src/fund-history.js src/financial-analysis.js src/fund-themes.js _site/src/
+          cp src/fund-history.js src/financial-analysis.js src/fund-themes.js src/fund-theme-history.js src/model-portfolios.js _site/src/
           test -s _site/src/fund-history.js
           test -s _site/src/financial-analysis.js
           test -s _site/src/fund-themes.js
+          test -s _site/src/fund-theme-history.js
+          test -s _site/src/model-portfolios.js
           touch _site/.nojekyll
 
       - name: GitHub Pages Icin Hazirla

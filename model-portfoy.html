@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b12">
+  <title>Model Portföyler | BIST Terminal</title>
+  <meta name="description" content="Korumacı, dengeli ve büyüme odaklı örnek fon sepetlerinin geçmiş performansını şeffaf kurallarla test edin.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Inter, sans-serif; background: #070b12; color: #f1f5f9; }
+    .font-num { font-family: "JetBrains Mono", monospace; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-7 sm:py-9">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <a href="index.html" class="text-sm text-slate-400 hover:text-white">← Ana sayfa</a>
+      <nav class="flex flex-wrap gap-2 text-xs">
+        <a href="fon-temalar.html" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Fon temaları</a>
+        <a href="karsilastirma.html" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Karşılaştır</a>
+        <a href="portfoy.html" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Portföyüm</a>
+      </nav>
+    </header>
+
+    <section class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[.18em] text-teal-400">Kuralı açık varsayımsal sepetler</p>
+        <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Model portföyler<span class="text-teal-400">.</span></h1>
+        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Korumacı, dengeli ve büyüme odaklı fon dağılımlarını, aynı tarihsel TEFAS verisi ve aylık dengeleme kuralıyla karşılaştırın.</p>
+      </div>
+      <label class="flex shrink-0 items-center gap-3 rounded-xl border border-slate-800 bg-[#0d1322] px-4 py-3 text-xs text-slate-400">
+        Başlangıç tutarı
+        <span class="flex items-center rounded-lg border border-slate-700 bg-slate-950 px-3 text-slate-300">
+          <span>₺</span>
+          <input id="initialInvestment" type="number" min="100" max="100000000" step="100" value="10000" inputmode="decimal" class="w-28 bg-transparent px-2 py-2 text-right font-num text-sm font-bold text-white outline-none">
+        </span>
+      </label>
+    </section>
+
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1" aria-label="Performans dönemi">
+        <button class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-days="30">1 ay</button>
+        <button class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-days="90">3 ay</button>
+        <button class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-days="180">6 ay</button>
+        <button class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-days="365">1 yıl</button>
+      </div>
+      <p id="dataStatus" class="text-xs text-slate-500" aria-live="polite">Fon fiyat geçmişleri yükleniyor...</p>
+    </section>
+
+    <section id="modelCards" class="grid gap-4 md:grid-cols-3" aria-label="Model portföy seçenekleri"></section>
+
+    <section class="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+      <article class="min-w-0 rounded-2xl border border-slate-800 bg-[#0d1322] p-4 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Geçmiş getiri karşılaştırması</h2>
+            <p id="chartSubtitle" class="mt-1 text-xs text-slate-500">Aynı dönemin başlangıcında 0% bazına normalize edilmiştir.</p>
+          </div>
+          <span id="chartRange" class="font-num text-[11px] text-slate-500">--</span>
+        </div>
+        <div class="mt-4 h-[300px] sm:h-[360px]"><canvas id="modelChart" aria-label="Model portföy geçmiş getirileri"></canvas></div>
+      </article>
+
+      <aside class="space-y-4">
+        <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+          <p id="selectedModelType" class="text-[10px] font-bold uppercase tracking-widest text-teal-400">Model kuralları</p>
+          <h2 id="selectedModelTitle" class="mt-1 text-xl font-black">Portföy bileşenleri</h2>
+          <p id="selectedModelDescription" class="mt-1 text-sm leading-5 text-slate-400"></p>
+          <div id="selectedModelAllocations" class="mt-4 space-y-2"></div>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+          <h2 class="font-bold">Test yöntemi</h2>
+          <ul class="mt-3 space-y-2 text-xs leading-5 text-slate-400">
+            <li>Her kategoride makul yıllık getirili, portföy büyüklüğüne göre ilk 12 uygun aday arasından en az 1 yıllık fiyat geçmişi bulunan en büyük 3 fon seçilir.</li>
+            <li>Kategori ağırlığı o kategorideki seçili fonlara eşit dağıtılır; portföy ay başındaki ilk fiyat gözleminde yeniden dengelenir.</li>
+            <li>Grafik ve tutar, seçilen dönem başlangıcında yatırılan varsayımsal tutarın fiyat hareketlerini gösterir.</li>
+          </ul>
+        </article>
+      </aside>
+    </section>
+
+    <section class="space-y-3">
+      <div>
+        <h2 class="text-xl font-bold">Yan yana</h2>
+        <p class="mt-1 text-xs text-slate-500">Getiriler, düşüşler ve sepet büyüklüğü aynı dönem için hesaplanır.</p>
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-[#0d1322]">
+        <table class="w-full min-w-[700px] text-left text-sm">
+          <thead class="border-b border-slate-800 bg-slate-950/50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr><th class="px-4 py-3">Model</th><th class="px-4 py-3 text-right">Getiri</th><th class="px-4 py-3 text-right">Varsayımsal değer</th><th class="px-4 py-3 text-right">En büyük düşüş</th><th class="px-4 py-3 text-right">Sepet</th></tr>
+          </thead>
+          <tbody id="modelComparisonRows" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="border-t border-slate-800 pt-4 text-xs leading-5 text-slate-500">Bu sayfa kişiye özel yatırım tavsiyesi veya gelecek tahmini sunmaz. Sepetler, bugünkü fon evreninden seçildiğinden geçmiş testte hayatta kalma yanlılığı olabilir. Hesaplama fiyat değişimlerini esas alır; komisyon, vergi, alış-satış farkı ve fon yönetim ücretlerini ayrıca modellemez. Geçmiş performans gelecek getirinin göstergesi değildir.</p>
+    <p id="pageError" class="hidden rounded-xl border border-rose-900 bg-rose-950/30 p-4 text-sm text-rose-300" role="alert"></p>
+  </main>
+
+  <script type="module">
+    import { backtestModelPortfolio, getModelCandidateFunds, MODEL_PORTFOLIOS, selectModelAssets } from './src/model-portfolios.js';
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const colors = { conservative: '#2dd4bf', balanced: '#38bdf8', growth: '#fbbf24' };
+    const periodLabels = { 30: '1 ay', 90: '3 ay', 180: '6 ay', 365: '1 yıl' };
+    let activeDays = 365;
+    let initialInvestment = 10000;
+    let loadedModels = [];
+    let activeModelId = 'balanced';
+    let chart;
+
+    function formatPercent(value) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return 'Veri yok';
+      const parsed = Number(value);
+      return `${parsed > 0 ? '+' : ''}%${parsed.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatMoney(value) {
+      return Number.isFinite(value)
+        ? `₺${value.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+        : 'Veri yok';
+    }
+
+    function escaped(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    async function loadHistory(fund) {
+      const response = await fetch(`data/fund-history/${encodeURIComponent(fund.id)}.json`);
+      if (!response.ok) throw new Error(`${fund.code} geçmişi alınamadı (HTTP ${response.status})`);
+      const payload = await response.json();
+      if (!Array.isArray(payload.history)) throw new Error(`${fund.code} geçmiş verisi beklenen biçimde değil`);
+      return payload.history;
+    }
+
+    async function loadCandidateHistories(candidates, concurrency = 8) {
+      const histories = {};
+      const failures = [];
+      let nextIndex = 0;
+      async function worker() {
+        while (nextIndex < candidates.length) {
+          const fund = candidates[nextIndex];
+          nextIndex += 1;
+          try {
+            histories[fund.id] = await loadHistory(fund);
+          } catch (error) {
+            failures.push(error.message);
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()));
+      return { histories, failures };
+    }
+
+    function selectedPeriodCurve(result) {
+      if (!result?.curve?.length) return [];
+      const latest = result.curve[result.curve.length - 1];
+      const cutoff = latest.timestamp - activeDays * DAY_MS;
+      const points = result.curve.filter(point => point.timestamp >= cutoff);
+      if (points.length < 2) return [];
+      const baseline = points[0].value;
+      if (baseline <= 0) return [];
+      return points.map(point => ({
+        date: point.date,
+        returnPercent: ((point.value / baseline) - 1) * 100
+      }));
+    }
+
+    function renderChart() {
+      const valid = loadedModels.filter(item => item.result);
+      const prepared = valid.map(item => ({ item, points: selectedPeriodCurve(item.result) }))
+        .filter(entry => entry.points.length > 1);
+      if (chart) chart.destroy();
+      if (!prepared.length) {
+        document.getElementById('chartRange').textContent = 'Yeterli ortak veri yok';
+        return;
+      }
+
+      const labels = [...new Set(prepared.flatMap(entry => entry.points.map(point => point.date)))].sort();
+      const datasets = prepared.map(({ item, points }) => {
+        const values = new Map(points.map(point => [point.date, point.returnPercent]));
+        return {
+          label: item.model.name,
+          data: labels.map(date => values.get(date) ?? null),
+          borderColor: colors[item.model.id],
+          backgroundColor: colors[item.model.id],
+          borderWidth: 2.5,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          spanGaps: true,
+          tension: 0.18
+        };
+      });
+
+      document.getElementById('chartRange').textContent = `${labels[0]} – ${labels[labels.length - 1]}`;
+      chart = new Chart(document.getElementById('modelChart'), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatPercent(context.parsed.y)}` } }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: '#64748b',
+                maxTicksLimit: 8,
+                callback: value => {
+                  const date = new Date(`${labels[Number(value)]}T00:00:00Z`);
+                  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(date).replace(/\./g, '');
+                }
+              },
+              grid: { color: 'rgba(51, 65, 85, .2)' }
+            },
+            y: {
+              ticks: { color: '#94a3b8', callback: value => `${value}%` },
+              grid: { color: 'rgba(51, 65, 85, .2)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCards() {
+      const cards = document.getElementById('modelCards');
+      cards.innerHTML = loadedModels.map(({ model, result, components, error }) => {
+        const isActive = model.id === activeModelId;
+        const selectedReturn = result?.returns[activeDays] ?? null;
+        const hasReturn = Number.isFinite(selectedReturn);
+        const currentValue = result && hasReturn
+          ? initialInvestment * (1 + selectedReturn / 100)
+          : null;
+        const selectedDrawdown = result?.drawdowns[activeDays] ?? null;
+        const tone = !hasReturn ? 'text-slate-500' : selectedReturn >= 0 ? 'text-teal-300' : 'text-rose-300';
+        const color = colors[model.id];
+        const content = result
+          ? `<p class="mt-4 font-num text-3xl font-black ${tone}">${formatPercent(selectedReturn)}</p>
+             <p class="mt-1 text-xs text-slate-400">${periodLabels[activeDays]} · varsayımsal değer <strong class="font-num text-slate-200">${formatMoney(currentValue)}</strong></p>
+             <div class="mt-5 grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 text-xs">
+               <div><p class="text-slate-500">${periodLabels[activeDays]} en büyük düşüş</p><p class="mt-1 font-num font-bold text-rose-300">${formatPercent(selectedDrawdown)}</p></div>
+               <div><p class="text-slate-500">Fon sayısı</p><p class="mt-1 font-num font-bold text-slate-200">${components.assets.length}</p></div>
+             </div>`
+          : `<p class="mt-4 text-sm font-semibold text-amber-300">Bu sepet için ortak 1 yıllık geçmiş bulunamadı.</p><p class="mt-2 text-xs leading-5 text-slate-500">${escaped(error || 'Yeterli tarihsel gözlem yok.')}</p>`;
+        return `<button type="button" data-model-id="${model.id}" aria-pressed="${isActive}" class="model-card w-full rounded-2xl border ${isActive ? 'border-teal-400/70 bg-slate-900/90' : 'border-slate-800 bg-[#0d1322] hover:border-slate-600'} p-5 text-left transition">
+          <div class="flex items-start justify-between gap-2"><h2 class="text-lg font-bold text-white">${escaped(model.name)} model portföyü</h2><span class="rounded-full px-2.5 py-1 text-[10px] font-bold" style="color:${color};background:${color}18">${components.assets.length} fon</span></div>
+          <p class="mt-2 min-h-10 text-xs leading-5 text-slate-400">${escaped(model.description)}</p>
+          ${content}
+        </button>`;
+      }).join('');
+      cards.querySelectorAll('.model-card').forEach(button => button.addEventListener('click', () => {
+        activeModelId = button.dataset.modelId;
+        renderCards();
+        renderSelectedModel();
+      }));
+    }
+
+    function renderSelectedModel() {
+      const selected = loadedModels.find(item => item.model.id === activeModelId) || loadedModels[0];
+      if (!selected) return;
+      document.getElementById('selectedModelTitle').textContent = `${selected.model.name} model portföyü`;
+      document.getElementById('selectedModelType').textContent = 'Kategori ağırlıkları ve seçilen fonlar';
+      document.getElementById('selectedModelDescription').textContent = selected.model.description;
+      document.getElementById('selectedModelAllocations').innerHTML = Object.entries(selected.model.allocations).map(([category, weight]) => {
+        const members = selected.components.assets.filter(asset => asset.category === category);
+        const fundWeight = members.length ? (weight / members.length).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '-';
+        const labels = members.map(asset => `${asset.code} (%${fundWeight})`).join(', ') || 'Yeterli geçmişi olan fon bulunamadı';
+        return `<div class="border-b border-slate-800 pb-2 last:border-0"><div class="flex items-center justify-between gap-2 text-xs"><span class="font-semibold text-slate-200">${escaped(category)}</span><span class="font-num text-teal-300">%${weight}</span></div><p class="mt-1 text-[10px] leading-4 text-slate-500">${escaped(labels)}</p></div>`;
+      }).join('');
+    }
+
+    function renderComparison() {
+      document.getElementById('modelComparisonRows').innerHTML = loadedModels.map(({ model, result, components }) => {
+        const selectedReturn = result?.returns[activeDays] ?? null;
+        const value = selectedReturn === null ? null : initialInvestment * (1 + selectedReturn / 100);
+        const selectedDrawdown = result?.drawdowns[activeDays] ?? null;
+        const tone = selectedReturn === null ? 'text-slate-500' : selectedReturn >= 0 ? 'text-teal-300' : 'text-rose-300';
+        return `<tr><td class="px-4 py-3 font-semibold text-slate-200">${escaped(model.name)}</td><td class="px-4 py-3 text-right font-num font-bold ${tone}">${formatPercent(selectedReturn)}</td><td class="px-4 py-3 text-right font-num text-slate-300">${formatMoney(value)}</td><td class="px-4 py-3 text-right font-num text-rose-300">${formatPercent(selectedDrawdown)}</td><td class="px-4 py-3 text-right font-num text-slate-300">${components.assets.length}</td></tr>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderCards();
+      renderSelectedModel();
+      renderComparison();
+      renderChart();
+    }
+
+    async function init() {
+      const response = await fetch('data.json');
+      if (!response.ok) throw new Error(`Fon kataloğu alınamadı (HTTP ${response.status})`);
+      const data = await response.json();
+      if (!data.funds || typeof data.funds !== 'object') throw new Error('Fon kataloğu beklenen biçimde değil');
+
+      const funds = Object.values(data.funds);
+      const candidates = getModelCandidateFunds(funds);
+      if (!candidates.length) throw new Error('Model portföyler için uygun fon adayı bulunamadı.');
+      document.getElementById('dataStatus').textContent = `${candidates.length} fon için geçmiş fiyatlar alınıyor...`;
+      const { histories, failures } = await loadCandidateHistories(candidates);
+      loadedModels = MODEL_PORTFOLIOS.map(model => {
+        const components = selectModelAssets(model, funds, histories);
+        if (!components.complete) {
+          return {
+            model,
+            components,
+            result: null,
+            error: `Eksik kategori: ${components.missingCategories.join(', ') || 'tarihsel fiyat verisi'}`
+          };
+        }
+        const result = backtestModelPortfolio(components.assets, initialInvestment);
+        return {
+          model,
+          components,
+          result,
+          error: result ? null : 'Ortak fiyat aralığı bir yıllık test için yeterli değil.'
+        };
+      });
+
+      const successful = loadedModels.filter(item => item.result);
+      if (!successful.length) throw new Error('Hiçbir model için yeterli ortak bir yıllık fiyat geçmişi bulunamadı.');
+      activeModelId = successful[0].model.id;
+      document.getElementById('dataStatus').textContent = failures.length
+        ? `${successful.length} model hazır · ${failures.length} fon geçmişi alınamadı ve dışarıda bırakıldı.`
+        : `${successful.length} model hazır · ${successful[0].result.startDate} – ${successful[0].result.endDate}`;
+      renderAll();
+    }
+
+    document.getElementById('initialInvestment').addEventListener('change', event => {
+      const value = Number(event.target.value);
+      if (!Number.isFinite(value) || value < 100 || value > 100000000) {
+        event.target.value = String(initialInvestment);
+        return;
+      }
+      initialInvestment = value;
+      for (const item of loadedModels) {
+        if (item.components.complete) item.result = backtestModelPortfolio(item.components.assets, initialInvestment);
+      }
+      renderAll();
+    });
+
+    document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
+      activeDays = Number(button.dataset.days);
+      document.querySelectorAll('.period-button').forEach(item => {
+        const active = item === button;
+        item.className = `period-button rounded-lg px-4 py-2 text-xs font-bold ${active ? 'bg-teal-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+      renderAll();
+    }));
+    document.querySelector('.period-button[data-days="365"]').className = 'period-button rounded-lg px-4 py-2 text-xs font-bold bg-teal-600 text-white';
+
+    init().catch(error => {
+      document.getElementById('dataStatus').textContent = 'Model portföy simülasyonu hazırlanamadı.';
+      const alert = document.getElementById('pageError');
+      alert.textContent = error.message;
+      alert.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

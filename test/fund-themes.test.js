@@ -21,6 +21,12 @@ test('theme grouping normalizes Turkish text and excludes qualified-investor fun
   assert.equal(isComparableFund({ tefasFundType: 'GYF' }), false);
 });
 
+test('expanded theme directory retains themes with no matching funds', () => {
+  const groups = buildFundGroups([]);
+  assert.ok(groups.some(group => group.id === 'theme:technology'));
+  assert.ok(groups.some(group => group.id === 'theme:eur-issued' && group.members.length === 0));
+});
+
 test('theme summaries use medians and ignore implausible or missing returns', () => {
   const summary = summarizeFundGroup({
     members: [
