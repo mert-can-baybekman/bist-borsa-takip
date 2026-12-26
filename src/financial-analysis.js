@@ -242,10 +242,17 @@ export function buildInflationComparisonHistory(cpiHistory, referenceHistory, da
 
   const observations = cpiHistory
     .map(item => {
-      const date = parseTurkishOrIsoDate(item?.date);
+      const periodDate = parseTurkishOrIsoDate(item?.date);
       const index = finiteNumber(item?.index);
-      return date && index !== null && index > 0
-        ? { date: date.toISOString().slice(0, 10), timestamp: date.getTime(), index }
+      const effectiveTimestamp = periodDate
+        ? Date.UTC(periodDate.getUTCFullYear(), periodDate.getUTCMonth() + 1, 1)
+        : null;
+      return effectiveTimestamp !== null && index !== null && index > 0
+        ? {
+          date: new Date(effectiveTimestamp).toISOString().slice(0, 10),
+          timestamp: effectiveTimestamp,
+          index
+        }
         : null;
     })
     .filter(Boolean)

@@ -87,7 +87,7 @@
           <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="USDTRY"> USD/TRY</label>
           <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="CPI"> Enflasyon (TÜFE)</label>
         </fieldset>
-        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; son açıklanan endeks değeri sonraki aylık gözleme kadar taşınır.</p>
+        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; endeks artışı seçilen dönemin başlangıcına göre kümülatif gösterilir.</p>
         <div class="border-t border-slate-800 pt-3 space-y-3">
           <div>
             <label for="comparisonSearch" class="text-xs text-slate-400 block mb-1">Karşılaştırılacak hisse veya fon ara</label>
@@ -458,22 +458,27 @@
           type: 'line',
           data: {
             labels: comparison.labels.length ? comparison.labels : selected.map(item => item.date),
-            datasets: comparison.datasets.map((dataset, index) => ({
-              ...dataset,
-              borderColor: colors[index % colors.length],
-              backgroundColor: colors[index % colors.length],
-              borderWidth: index === 0 ? 2.5 : 1.7,
-              pointRadius: 0,
-              pointHoverRadius: 4,
-              spanGaps: true,
-              tension: 0.15
-            }))
+            datasets: comparison.datasets.map((dataset, index) => {
+              const isInflation = dataset.label === 'Enflasyon (TÜFE)';
+              const color = isInflation ? '#94a3b8' : colors[index % colors.length];
+              return {
+                ...dataset,
+                borderColor: color,
+                backgroundColor: color,
+                borderDash: isInflation ? [6, 4] : [],
+                borderWidth: index === 0 ? 2.5 : 1.7,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                spanGaps: true,
+                tension: 0.15
+              };
+            })
           },
           options: {
             responsive: true, maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-              legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+              legend: { labels: { color: '#cbd5e1', usePointStyle: false } },
               tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatPercent(context.parsed.y)}` } }
             },
             scales: {
