@@ -24,7 +24,7 @@ const CATEGORY_MAP = {
 const HISTORY_DAYS = 365;
 const LATEST_HISTORY_DAYS = 7;
 const FUND_REQUEST_DELAY_MS = 500;
-const EXCLUDED_YAT_FUNDS = new Set(['PTO', 'THF', 'TP2']);
+const EXCLUDED_YAT_FUNDS = new Set(['THF', 'TP2']);
 
 function wait(milliseconds) {
   return new Promise(resolve => setTimeout(resolve, milliseconds));

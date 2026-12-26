@@ -185491,6 +185491,50 @@
       ],
       "updatedDate": "2026-10-07"
     },
+    "PTO": {
+      "code": "PTO",
+      "name": "PARDUS PORTFÖY TEMETTÜ ÖDEYEN ŞİRKETLER HİSSE SENEDİ FONU (HİSSE SENEDİ YOĞUN FON)",
+      "company": "Pardus Portföy Yönetimi A.Ş.",
+      "category": "Hisse Senedi",
+      "riskLevel": 6,
+      "featured": true,
+      "desc": "BIST'te düzenli temettü ödeyen ve temettü verimi yüksek şirketlere odaklanan Pardus Portföy fonu.",
+      "price": 1.899084,
+      "dailyReturn": 0.69,
+      "weeklyReturn": null,
+      "monthlyReturn": 1.52,
+      "threeMonthReturn": 1.33,
+      "yearlyReturn": 66.19,
+      "totalValue": 69245412,
+      "investorCount": 1593,
+      "sharesCount": null,
+      "marketShare": null,
+      "categoryRank": 1,
+      "categoryTotal": 202,
+      "isin": "TRYA1PY00537",
+      "sellValuation": 2,
+      "buyValuation": 1,
+      "tradeHours": "09:00 - 17:45",
+      "minBuy": 1,
+      "minSell": 1,
+      "kapUrl": "https://www.kap.org.tr/tr/fon-bilgileri/genel/pto-pardus-portfoy-temettu-odeyen-sirketler-hisse-senedi-fonu-hisse-senedi-yogun-fon",
+      "tefasStatus": "TEFAS'ta işlem görüyor",
+      "sparkline": [
+        1.888911,
+        1.874778,
+        1.875392,
+        1.874116,
+        1.871318,
+        1.870192,
+        1.865136,
+        1.86007,
+        1.866055,
+        1.863983,
+        1.868582,
+        1.871052
+      ],
+      "updatedDate": "2026-12-25"
+    },
     "PTP": {
       "id": "PTP",
       "code": "PTP",
@@ -210821,7 +210865,7 @@
     }
   },
   "fundStats": {
-    "totalFundsCount": 3241,
+    "totalFundsCount": 3242,
     "topMonthlyGainers": [
       {
         "code": "SGT",

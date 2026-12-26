@@ -18,6 +18,7 @@ Borsa İstanbul (**BIST 100, BIST 30, BIST Banka, BIST Sınai, BIST Bilişim**) 
 - 🏛️ **TEFAS Fon Kütüphanesi:** Yatırım, emeklilik, borsa yatırım, gayrimenkul ve girişim sermayesi fonları TEFAS'ın resmi toplu API'sinden keşfedilir; fon geçmiş grafikleri 1 yıla kadar gösterilir. Getiri kıyaslamaları nitelikli yatırımcı fonlarını (GYF, GSYF ve serbest fonlar) hariç tutar.
 - 🏆 **Fon Sıralama Sayfaları (`fon-siralama.html`):** En yüksek yıllık/aylık getirili ve en büyük fon kartları, arama ve sayfalama içeren kendi sıralama listelerine yönlendirir.
 - 🧭 **Fon Temaları ve Kategorileri (`fon-temalar.html`):** Fonlar yatırım teması ve TEFAS kategorisine göre gruplanır; aylık/yıllık medyan getiri ile fon listeleri sunulur. Nitelikli yatırımcı fonları ve uç getiri verileri karşılaştırma özetlerine alınmaz.
+- 📉 **TÜFE Karşılaştırması:** Tema/kategori performans grafikleri, resmi TÜİK TÜFE endeksiyle aynı dönem için kıyaslanır. `data/tuik-cpi.json` yayımlanan aylık gözlemler geldikçe otomatik güncellenir.
 - 📈 **Fon Metrikleri:** Fon detayında yatırımcı sayısı ve günlük para giriş/çıkışı ayrı grafiklerde gösterilir. Manuel backfill yalnızca açıkça seçilen en fazla 25 fon için çalıştırılır (`node scripts/backfill-fund-metrics.js --codes AAL,AAK`); TEFAS güncellemeleri atlanan tarihleri son kayıt noktasından itibaren tamamlar ve deduplikasyonlu geçmişi sonraki çalıştırmalar için kaydeder.
 - 📈 **Tam BIST Hisse Evreni:** BIST'te işlem gören adi paylar otomatik keşfedilir ve hisse fiyat/geçmiş verileri piyasa veri sağlayıcısından güncellenir.
 - ⏱️ **Canlı Seans & Geri Sayım Saati:** TSİ (UTC+3) çalışma saatlerini (Emir toplama, sürekli müzayede, kapanış seansı, hafta sonu) anlık izleyen ve seans açılış/kapanışına kalan süreyi hesaplayan akıllı motor.
@@ -96,6 +97,10 @@ npm test
 ### 4. Güncel Verileri İndirin
 ```bash
 npm run fetch
+
+# Resmi aylık TÜFE serisini de yerel veri kümesine ekleyin
+python -m pip install -r requirements.txt
+python scripts/update_tuik_cpi.py
 ```
 
 ### 5. CLI Dashboard'u Başlatın
@@ -114,7 +119,7 @@ Herhangi bir statik sunucuyla (örn: VS Code Live Server veya `npx serve .`) `in
 
 | İş Akışı | Zamanlama | Görev |
 | :--- | :--- | :--- |
-| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TEFAS fon geçmişindeki boşluklar tamamlanıp kaydedilir; borsa verileri derlenir, `data.json` üretilip GitHub Pages'e yüklenir. |
+| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TÜİK TÜFE serisi gerektiğinde resmi Excel indirmesinden güncellenir; TEFAS fon geçmişindeki boşluklar tamamlanıp kaydedilir, borsa verileri derlenir ve site yayımlanır. |
 | **Günlük Piyasa Bülteni** | Her gün 12:00 TSİ | Güncel verileri derleyip kayıtlı abonelere bülten e-postası iletir. |
 | **CI Test Suite** | Push / Pull Request | Tüm birim testleri (`npm test`) otomatik çalıştırır. |
 

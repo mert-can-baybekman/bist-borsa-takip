@@ -1,5 +1,5 @@
 import { median } from './fund-themes.js';
-import { normalizeFundHistory } from './fund-history.js';
+import { normalizeFundHistory, parseTurkishOrIsoDate } from './fund-history.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_STALE_DAYS = 7;
@@ -85,5 +85,39 @@ export function buildFundGroupPerformance(historyRecords, days = 365) {
     fundCount: eligible.length,
     startDate: new Date(startTimestamp).toISOString().slice(0, 10),
     endDate: new Date(endTimestamp).toISOString().slice(0, 10)
+  };
+}
+
+export function buildInflationPerformance(history, startDate, endDate) {
+  const start = parseTurkishOrIsoDate(startDate);
+  const end = parseTurkishOrIsoDate(endDate);
+  if (!Array.isArray(history) || !start || !end || end < start) return { points: [] };
+
+  const startTimestamp = start.getTime();
+  const endTimestamp = end.getTime();
+  const observations = history
+    .map(record => {
+      const date = parseTurkishOrIsoDate(record?.date);
+      const index = Number(record?.index);
+      return date && Number.isFinite(index) && index > 0
+        ? { timestamp: date.getTime(), date: date.toISOString().slice(0, 10), index }
+        : null;
+    })
+    .filter(record => record !== null)
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const base = observations.filter(record => record.timestamp <= startTimestamp).at(-1);
+  if (!base) return { points: [] };
+
+  return {
+    points: [
+      { date: start.toISOString().slice(0, 10), timestamp: startTimestamp, value: 0 },
+      ...observations
+        .filter(record => record.timestamp > startTimestamp && record.timestamp <= endTimestamp)
+        .map(record => ({
+          date: record.date,
+          timestamp: record.timestamp,
+          value: ((record.index / base.index) - 1) * 100
+        }))
+    ]
   };
 }

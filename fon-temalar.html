@@ -118,7 +118,7 @@
 
   <script type="module">
     import { buildFundGroups, summarizeFundGroup, isPlausibleFundReturn } from './src/fund-themes.js';
-    import { buildFundGroupPerformance } from './src/fund-theme-history.js';
+    import { buildFundGroupPerformance, buildInflationPerformance } from './src/fund-theme-history.js';
 
     const params = new URLSearchParams(location.search);
     const requestedGroup = params.get('grup');
@@ -131,9 +131,12 @@
     let leaderSort = 'return';
     let chartDays = 365;
     let groupHistories = [];
+    let cpiHistory = [];
+    let cpiLoadError = null;
     let groupHistoryMeta = { candidateCount: 0, failed: 0 };
     let chart;
     const historyCache = new Map();
+    let cpiHistoryPromise;
 
     function safe(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -250,6 +253,21 @@
       return result;
     }
 
+    function loadCpiHistory() {
+      if (!cpiHistoryPromise) {
+        cpiHistoryPromise = fetch('data/tuik-cpi.json')
+          .then(response => {
+            if (!response.ok) throw new Error(`TÜFE verisi alınamadı (HTTP ${response.status})`);
+            return response.json();
+          })
+          .then(payload => {
+            if (!Array.isArray(payload.history)) throw new Error('TÜFE verisi beklenen biçimde değil');
+            return payload.history;
+          });
+      }
+      return cpiHistoryPromise;
+    }
+
     function renderGroupChart() {
       if (!selectedGroup) return;
       const chartTitle = document.getElementById('groupChartTitle');
@@ -269,23 +287,50 @@
       }
 
       const medianTone = '#2dd4bf';
+      const inflation = buildInflationPerformance(cpiHistory, performance.startDate, performance.endDate);
+      const labels = [...new Set([
+        ...performance.points.map(point => point.date),
+        ...inflation.points.map(point => point.date)
+      ])].sort();
+      const medianByDate = new Map(performance.points.map(point => [point.date, point.value]));
+      let latestMedian = null;
+      const medianValues = labels.map(date => {
+        if (medianByDate.has(date)) latestMedian = medianByDate.get(date);
+        return latestMedian;
+      });
+      const inflationByDate = new Map(inflation.points.map(point => [point.date, point.value]));
+      const datasets = [{
+        label: `${selectedGroup.name} medyanı`,
+        data: medianValues,
+        borderColor: medianTone,
+        backgroundColor: 'rgba(45, 212, 191, .08)',
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        fill: true,
+        tension: 0.18
+      }];
+      if (inflation.points.length > 1) {
+        datasets.push({
+          label: 'TÜİK TÜFE',
+          data: labels.map(date => inflationByDate.has(date) ? inflationByDate.get(date) : null),
+          borderColor: '#c084fc',
+          borderDash: [6, 4],
+          borderWidth: 2,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
+          spanGaps: true,
+          tension: 0.15
+        });
+      }
       chartNote.textContent = `Büyüklüğe göre ilk ${groupHistoryMeta.candidateCount.toLocaleString('tr-TR')} aday arasından yeterli geçmişi olan ${performance.fundCount} fonun normalize edilmiş getirilerinin medyanı.`;
       chartStatus.textContent = `${performance.startDate} – ${performance.endDate} · ${groupHistories.length.toLocaleString('tr-TR')}/${groupHistoryMeta.candidateCount.toLocaleString('tr-TR')} fiyat geçmişi yüklendi · ${selectedGroup.members.length.toLocaleString('tr-TR')} grup fonu`;
       chart = new Chart(document.getElementById('groupHistoryChart'), {
         type: 'line',
         data: {
-          labels: performance.points.map(point => point.date),
-          datasets: [{
-            label: `${selectedGroup.name} medyanı`,
-            data: performance.points.map(point => point.value),
-            borderColor: medianTone,
-            backgroundColor: 'rgba(45, 212, 191, .08)',
-            borderWidth: 2.5,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            fill: true,
-            tension: 0.18
-          }]
+          labels,
+          datasets
         },
         options: {
           responsive: true,
@@ -301,7 +346,7 @@
                 color: '#64748b',
                 maxTicksLimit: 8,
                 callback: value => {
-                  const date = new Date(`${performance.points[Number(value)].date}T00:00:00Z`);
+                  const date = new Date(`${labels[Number(value)]}T00:00:00Z`);
                   return Number.isNaN(date.getTime())
                     ? ''
                     : new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(date).replace(/\./g, '');
@@ -321,10 +366,18 @@
     async function loadAndRenderGroupChart() {
       const status = document.getElementById('groupChartStatus');
       status.textContent = 'Fon fiyat geçmişleri yükleniyor...';
-      const result = await loadGroupHistories(selectedGroup);
+      const [result, cpiResult] = await Promise.all([
+        loadGroupHistories(selectedGroup),
+        loadCpiHistory().then(history => ({ history }), error => ({ error }))
+      ]);
       groupHistories = result.records;
+      cpiHistory = cpiResult.history || [];
+      cpiLoadError = cpiResult.error || null;
       groupHistoryMeta = { candidateCount: result.candidateCount, failed: result.failed };
       renderGroupChart();
+      if (cpiLoadError) {
+        status.textContent += ` · TÜFE çizgisi alınamadı: ${cpiLoadError.message}`;
+      }
       if (result.failed > 0) {
         status.textContent += ` · ${result.failed} geçmiş dosyası alınamadı`;
       }

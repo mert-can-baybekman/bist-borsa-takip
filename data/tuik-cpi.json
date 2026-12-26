@@ -1,0 +1,1848 @@
+{
+  "source": "TÜİK",
+  "series": "TÜFE (2025=100)",
+  "updatedAt": "2026-12-26T16:56:23Z",
+  "history": [
+    {
+      "date": "2005-01-01",
+      "index": 3.596523,
+      "monthlyRate": 0.55,
+      "annualRate": 9.23,
+      "annualAverageRate": 8.5
+    },
+    {
+      "date": "2005-02-01",
+      "index": 3.597387,
+      "monthlyRate": 0.02,
+      "annualRate": 8.69,
+      "annualAverageRate": 8.44
+    },
+    {
+      "date": "2005-03-01",
+      "index": 3.606715,
+      "monthlyRate": 0.26,
+      "annualRate": 7.94,
+      "annualAverageRate": 8.4
+    },
+    {
+      "date": "2005-04-01",
+      "index": 3.632475,
+      "monthlyRate": 0.71,
+      "annualRate": 8.18,
+      "annualAverageRate": 8.42
+    },
+    {
+      "date": "2005-05-01",
+      "index": 3.665774,
+      "monthlyRate": 0.92,
+      "annualRate": 8.7,
+      "annualAverageRate": 8.53
+    },
+    {
+      "date": "2005-06-01",
+      "index": 3.669544,
+      "monthlyRate": 0.1,
+      "annualRate": 8.95,
+      "annualAverageRate": 8.69
+    },
+    {
+      "date": "2005-07-01",
+      "index": 3.648496,
+      "monthlyRate": -0.57,
+      "annualRate": 7.82,
+      "annualAverageRate": 8.68
+    },
+    {
+      "date": "2005-08-01",
+      "index": 3.679597,
+      "monthlyRate": 0.85,
+      "annualRate": 7.91,
+      "annualAverageRate": 8.64
+    },
+    {
+      "date": "2005-09-01",
+      "index": 3.717294,
+      "monthlyRate": 1.02,
+      "annualRate": 7.99,
+      "annualAverageRate": 8.63
+    },
+    {
+      "date": "2005-10-01",
+      "index": 3.783893,
+      "monthlyRate": 1.79,
+      "annualRate": 7.52,
+      "annualAverageRate": 8.47
+    },
+    {
+      "date": "2005-11-01",
+      "index": 3.836984,
+      "monthlyRate": 1.4,
+      "annualRate": 7.61,
+      "annualAverageRate": 8.31
+    },
+    {
+      "date": "2005-12-01",
+      "index": 3.853006,
+      "monthlyRate": 0.42,
+      "annualRate": 7.72,
+      "annualAverageRate": 8.18
+    },
+    {
+      "date": "2006-01-01",
+      "index": 3.881907,
+      "monthlyRate": 0.75,
+      "annualRate": 7.93,
+      "annualAverageRate": 8.07
+    },
+    {
+      "date": "2006-02-01",
+      "index": 3.890389,
+      "monthlyRate": 0.22,
+      "annualRate": 8.14,
+      "annualAverageRate": 8.03
+    },
+    {
+      "date": "2006-03-01",
+      "index": 3.90107,
+      "monthlyRate": 0.27,
+      "annualRate": 8.16,
+      "annualAverageRate": 8.05
+    },
+    {
+      "date": "2006-04-01",
+      "index": 3.953218,
+      "monthlyRate": 1.34,
+      "annualRate": 8.83,
+      "annualAverageRate": 8.11
+    },
+    {
+      "date": "2006-05-01",
+      "index": 4.027357,
+      "monthlyRate": 1.88,
+      "annualRate": 9.86,
+      "annualAverageRate": 8.21
+    },
+    {
+      "date": "2006-06-01",
+      "index": 4.040865,
+      "monthlyRate": 0.34,
+      "annualRate": 10.12,
+      "annualAverageRate": 8.32
+    },
+    {
+      "date": "2006-07-01",
+      "index": 4.075107,
+      "monthlyRate": 0.85,
+      "annualRate": 11.69,
+      "annualAverageRate": 8.64
+    },
+    {
+      "date": "2006-08-01",
+      "index": 4.057201,
+      "monthlyRate": -0.44,
+      "annualRate": 10.26,
+      "annualAverageRate": 8.84
+    },
+    {
+      "date": "2006-09-01",
+      "index": 4.109349,
+      "monthlyRate": 1.29,
+      "annualRate": 10.55,
+      "annualAverageRate": 9.05
+    },
+    {
+      "date": "2006-10-01",
+      "index": 4.161497,
+      "monthlyRate": 1.27,
+      "annualRate": 9.98,
+      "annualAverageRate": 9.25
+    },
+    {
+      "date": "2006-11-01",
+      "index": 4.215216,
+      "monthlyRate": 1.29,
+      "annualRate": 9.86,
+      "annualAverageRate": 9.44
+    },
+    {
+      "date": "2006-12-01",
+      "index": 4.224955,
+      "monthlyRate": 0.23,
+      "annualRate": 9.65,
+      "annualAverageRate": 9.6
+    },
+    {
+      "date": "2007-01-01",
+      "index": 4.267365,
+      "monthlyRate": 1.0,
+      "annualRate": 9.93,
+      "annualAverageRate": 9.76
+    },
+    {
+      "date": "2007-02-01",
+      "index": 4.285585,
+      "monthlyRate": 0.43,
+      "annualRate": 10.16,
+      "annualAverageRate": 9.92
+    },
+    {
+      "date": "2007-03-01",
+      "index": 4.324854,
+      "monthlyRate": 0.92,
+      "annualRate": 10.86,
+      "annualAverageRate": 10.15
+    },
+    {
+      "date": "2007-04-01",
+      "index": 4.377002,
+      "monthlyRate": 1.21,
+      "annualRate": 10.72,
+      "annualAverageRate": 10.3
+    },
+    {
+      "date": "2007-05-01",
+      "index": 4.398992,
+      "monthlyRate": 0.5,
+      "annualRate": 9.23,
+      "annualAverageRate": 10.24
+    },
+    {
+      "date": "2007-06-01",
+      "index": 4.388311,
+      "monthlyRate": -0.24,
+      "annualRate": 8.6,
+      "annualAverageRate": 10.11
+    },
+    {
+      "date": "2007-07-01",
+      "index": 4.356268,
+      "monthlyRate": -0.73,
+      "annualRate": 6.9,
+      "annualAverageRate": 9.7
+    },
+    {
+      "date": "2007-08-01",
+      "index": 4.357211,
+      "monthlyRate": 0.02,
+      "annualRate": 7.39,
+      "annualAverageRate": 9.46
+    },
+    {
+      "date": "2007-09-01",
+      "index": 4.402134,
+      "monthlyRate": 1.03,
+      "annualRate": 7.12,
+      "annualAverageRate": 9.17
+    },
+    {
+      "date": "2007-10-01",
+      "index": 4.481927,
+      "monthlyRate": 1.81,
+      "annualRate": 7.7,
+      "annualAverageRate": 8.98
+    },
+    {
+      "date": "2007-11-01",
+      "index": 4.569259,
+      "monthlyRate": 1.95,
+      "annualRate": 8.4,
+      "annualAverageRate": 8.86
+    },
+    {
+      "date": "2007-12-01",
+      "index": 4.579312,
+      "monthlyRate": 0.22,
+      "annualRate": 8.39,
+      "annualAverageRate": 8.76
+    },
+    {
+      "date": "2008-01-01",
+      "index": 4.616067,
+      "monthlyRate": 0.8,
+      "annualRate": 8.17,
+      "annualAverageRate": 8.61
+    },
+    {
+      "date": "2008-02-01",
+      "index": 4.675755,
+      "monthlyRate": 1.29,
+      "annualRate": 9.1,
+      "annualAverageRate": 8.53
+    },
+    {
+      "date": "2008-03-01",
+      "index": 4.720678,
+      "monthlyRate": 0.96,
+      "annualRate": 9.15,
+      "annualAverageRate": 8.4
+    },
+    {
+      "date": "2008-04-01",
+      "index": 4.799843,
+      "monthlyRate": 1.68,
+      "annualRate": 9.66,
+      "annualAverageRate": 8.33
+    },
+    {
+      "date": "2008-05-01",
+      "index": 4.871468,
+      "monthlyRate": 1.49,
+      "annualRate": 10.74,
+      "annualAverageRate": 8.47
+    },
+    {
+      "date": "2008-06-01",
+      "index": 4.853876,
+      "monthlyRate": -0.36,
+      "annualRate": 10.61,
+      "annualAverageRate": 8.64
+    },
+    {
+      "date": "2008-07-01",
+      "index": 4.881835,
+      "monthlyRate": 0.58,
+      "annualRate": 12.06,
+      "annualAverageRate": 9.07
+    },
+    {
+      "date": "2008-08-01",
+      "index": 4.869898,
+      "monthlyRate": -0.24,
+      "annualRate": 11.77,
+      "annualAverageRate": 9.43
+    },
+    {
+      "date": "2008-09-01",
+      "index": 4.891888,
+      "monthlyRate": 0.45,
+      "annualRate": 11.13,
+      "annualAverageRate": 9.76
+    },
+    {
+      "date": "2008-10-01",
+      "index": 5.019117,
+      "monthlyRate": 2.6,
+      "annualRate": 11.99,
+      "annualAverageRate": 10.12
+    },
+    {
+      "date": "2008-11-01",
+      "index": 5.060899,
+      "monthlyRate": 0.83,
+      "annualRate": 10.76,
+      "annualAverageRate": 10.31
+    },
+    {
+      "date": "2008-12-01",
+      "index": 5.040165,
+      "monthlyRate": -0.41,
+      "annualRate": 10.06,
+      "annualAverageRate": 10.44
+    },
+    {
+      "date": "2009-01-01",
+      "index": 5.054616,
+      "monthlyRate": 0.29,
+      "annualRate": 9.5,
+      "annualAverageRate": 10.54
+    },
+    {
+      "date": "2009-02-01",
+      "index": 5.037338,
+      "monthlyRate": -0.34,
+      "annualRate": 7.73,
+      "annualAverageRate": 10.41
+    },
+    {
+      "date": "2009-03-01",
+      "index": 5.092942,
+      "monthlyRate": 1.1,
+      "annualRate": 7.89,
+      "annualAverageRate": 10.29
+    },
+    {
+      "date": "2009-04-01",
+      "index": 5.093884,
+      "monthlyRate": 0.02,
+      "annualRate": 6.13,
+      "annualAverageRate": 9.98
+    },
+    {
+      "date": "2009-05-01",
+      "index": 5.126555,
+      "monthlyRate": 0.64,
+      "annualRate": 5.24,
+      "annualAverageRate": 9.49
+    },
+    {
+      "date": "2009-06-01",
+      "index": 5.13221,
+      "monthlyRate": 0.11,
+      "annualRate": 5.73,
+      "annualAverageRate": 9.08
+    },
+    {
+      "date": "2009-07-01",
+      "index": 5.14509,
+      "monthlyRate": 0.25,
+      "annualRate": 5.39,
+      "annualAverageRate": 8.52
+    },
+    {
+      "date": "2009-08-01",
+      "index": 5.129697,
+      "monthlyRate": -0.3,
+      "annualRate": 5.33,
+      "annualAverageRate": 7.99
+    },
+    {
+      "date": "2009-09-01",
+      "index": 5.149802,
+      "monthlyRate": 0.39,
+      "annualRate": 5.27,
+      "annualAverageRate": 7.52
+    },
+    {
+      "date": "2009-10-01",
+      "index": 5.27389,
+      "monthlyRate": 2.41,
+      "annualRate": 5.08,
+      "annualAverageRate": 6.95
+    },
+    {
+      "date": "2009-11-01",
+      "index": 5.340803,
+      "monthlyRate": 1.27,
+      "annualRate": 5.53,
+      "annualAverageRate": 6.53
+    },
+    {
+      "date": "2009-12-01",
+      "index": 5.369076,
+      "monthlyRate": 0.53,
+      "annualRate": 6.53,
+      "annualAverageRate": 6.25
+    },
+    {
+      "date": "2010-01-01",
+      "index": 5.468346,
+      "monthlyRate": 1.85,
+      "annualRate": 8.19,
+      "annualAverageRate": 6.16
+    },
+    {
+      "date": "2010-02-01",
+      "index": 5.547511,
+      "monthlyRate": 1.45,
+      "annualRate": 10.13,
+      "annualAverageRate": 6.38
+    },
+    {
+      "date": "2010-03-01",
+      "index": 5.579868,
+      "monthlyRate": 0.58,
+      "annualRate": 9.56,
+      "annualAverageRate": 6.53
+    },
+    {
+      "date": "2010-04-01",
+      "index": 5.613168,
+      "monthlyRate": 0.6,
+      "annualRate": 10.19,
+      "annualAverageRate": 6.87
+    },
+    {
+      "date": "2010-05-01",
+      "index": 5.593063,
+      "monthlyRate": -0.36,
+      "annualRate": 9.1,
+      "annualAverageRate": 7.2
+    },
+    {
+      "date": "2010-06-01",
+      "index": 5.561648,
+      "monthlyRate": -0.56,
+      "annualRate": 8.37,
+      "annualAverageRate": 7.41
+    },
+    {
+      "date": "2010-07-01",
+      "index": 5.534946,
+      "monthlyRate": -0.48,
+      "annualRate": 7.58,
+      "annualAverageRate": 7.59
+    },
+    {
+      "date": "2010-08-01",
+      "index": 5.55725,
+      "monthlyRate": 0.4,
+      "annualRate": 8.33,
+      "annualAverageRate": 7.83
+    },
+    {
+      "date": "2010-09-01",
+      "index": 5.62542,
+      "monthlyRate": 1.23,
+      "annualRate": 9.24,
+      "annualAverageRate": 8.16
+    },
+    {
+      "date": "2010-10-01",
+      "index": 5.72846,
+      "monthlyRate": 1.83,
+      "annualRate": 8.62,
+      "annualAverageRate": 8.45
+    },
+    {
+      "date": "2010-11-01",
+      "index": 5.73003,
+      "monthlyRate": 0.03,
+      "annualRate": 7.29,
+      "annualAverageRate": 8.59
+    },
+    {
+      "date": "2010-12-01",
+      "index": 5.712752,
+      "monthlyRate": -0.3,
+      "annualRate": 6.4,
+      "annualAverageRate": 8.57
+    },
+    {
+      "date": "2011-01-01",
+      "index": 5.736313,
+      "monthlyRate": 0.41,
+      "annualRate": 4.9,
+      "annualAverageRate": 8.28
+    },
+    {
+      "date": "2011-02-01",
+      "index": 5.778095,
+      "monthlyRate": 0.73,
+      "annualRate": 4.16,
+      "annualAverageRate": 7.76
+    },
+    {
+      "date": "2011-03-01",
+      "index": 5.802284,
+      "monthlyRate": 0.42,
+      "annualRate": 3.99,
+      "annualAverageRate": 7.29
+    },
+    {
+      "date": "2011-04-01",
+      "index": 5.852548,
+      "monthlyRate": 0.87,
+      "annualRate": 4.26,
+      "annualAverageRate": 6.79
+    },
+    {
+      "date": "2011-05-01",
+      "index": 5.994228,
+      "monthlyRate": 2.42,
+      "annualRate": 7.17,
+      "annualAverageRate": 6.64
+    },
+    {
+      "date": "2011-06-01",
+      "index": 5.908466,
+      "monthlyRate": -1.43,
+      "annualRate": 6.24,
+      "annualAverageRate": 6.47
+    },
+    {
+      "date": "2011-07-01",
+      "index": 5.884276,
+      "monthlyRate": -0.41,
+      "annualRate": 6.31,
+      "annualAverageRate": 6.37
+    },
+    {
+      "date": "2011-08-01",
+      "index": 5.927,
+      "monthlyRate": 0.73,
+      "annualRate": 6.65,
+      "annualAverageRate": 6.24
+    },
+    {
+      "date": "2011-09-01",
+      "index": 5.971609,
+      "monthlyRate": 0.75,
+      "annualRate": 6.15,
+      "annualAverageRate": 6.0
+    },
+    {
+      "date": "2011-10-01",
+      "index": 6.167008,
+      "monthlyRate": 3.27,
+      "annualRate": 7.66,
+      "annualAverageRate": 5.93
+    },
+    {
+      "date": "2011-11-01",
+      "index": 6.273504,
+      "monthlyRate": 1.73,
+      "annualRate": 9.48,
+      "annualAverageRate": 6.13
+    },
+    {
+      "date": "2011-12-01",
+      "index": 6.309631,
+      "monthlyRate": 0.58,
+      "annualRate": 10.45,
+      "annualAverageRate": 6.47
+    },
+    {
+      "date": "2012-01-01",
+      "index": 6.345129,
+      "monthlyRate": 0.56,
+      "annualRate": 10.61,
+      "annualAverageRate": 6.95
+    },
+    {
+      "date": "2012-02-01",
+      "index": 6.380942,
+      "monthlyRate": 0.56,
+      "annualRate": 10.43,
+      "annualAverageRate": 7.48
+    },
+    {
+      "date": "2012-03-01",
+      "index": 6.40733,
+      "monthlyRate": 0.41,
+      "annualRate": 10.43,
+      "annualAverageRate": 8.02
+    },
+    {
+      "date": "2012-04-01",
+      "index": 6.504401,
+      "monthlyRate": 1.52,
+      "annualRate": 11.14,
+      "annualAverageRate": 8.59
+    },
+    {
+      "date": "2012-05-01",
+      "index": 6.490579,
+      "monthlyRate": -0.21,
+      "annualRate": 8.28,
+      "annualAverageRate": 8.68
+    },
+    {
+      "date": "2012-06-01",
+      "index": 6.432462,
+      "monthlyRate": -0.9,
+      "annualRate": 8.87,
+      "annualAverageRate": 8.89
+    },
+    {
+      "date": "2012-07-01",
+      "index": 6.417697,
+      "monthlyRate": -0.23,
+      "annualRate": 9.07,
+      "annualAverageRate": 9.11
+    },
+    {
+      "date": "2012-08-01",
+      "index": 6.45351,
+      "monthlyRate": 0.56,
+      "annualRate": 8.88,
+      "annualAverageRate": 9.29
+    },
+    {
+      "date": "2012-09-01",
+      "index": 6.520109,
+      "monthlyRate": 1.03,
+      "annualRate": 9.19,
+      "annualAverageRate": 9.53
+    },
+    {
+      "date": "2012-10-01",
+      "index": 6.647966,
+      "monthlyRate": 1.96,
+      "annualRate": 7.8,
+      "annualAverageRate": 9.53
+    },
+    {
+      "date": "2012-11-01",
+      "index": 6.673098,
+      "monthlyRate": 0.38,
+      "annualRate": 6.37,
+      "annualAverageRate": 9.26
+    },
+    {
+      "date": "2012-12-01",
+      "index": 6.698544,
+      "monthlyRate": 0.38,
+      "annualRate": 6.16,
+      "annualAverageRate": 8.89
+    },
+    {
+      "date": "2013-01-01",
+      "index": 6.808809,
+      "monthlyRate": 1.65,
+      "annualRate": 7.31,
+      "annualAverageRate": 8.62
+    },
+    {
+      "date": "2013-02-01",
+      "index": 6.829229,
+      "monthlyRate": 0.3,
+      "annualRate": 7.03,
+      "annualAverageRate": 8.33
+    },
+    {
+      "date": "2013-03-01",
+      "index": 6.874466,
+      "monthlyRate": 0.66,
+      "annualRate": 7.29,
+      "annualAverageRate": 8.08
+    },
+    {
+      "date": "2013-04-01",
+      "index": 6.903367,
+      "monthlyRate": 0.42,
+      "annualRate": 6.13,
+      "annualAverageRate": 7.66
+    },
+    {
+      "date": "2013-05-01",
+      "index": 6.91342,
+      "monthlyRate": 0.15,
+      "annualRate": 6.51,
+      "annualAverageRate": 7.51
+    },
+    {
+      "date": "2013-06-01",
+      "index": 6.966197,
+      "monthlyRate": 0.76,
+      "annualRate": 8.3,
+      "annualAverageRate": 7.47
+    },
+    {
+      "date": "2013-07-01",
+      "index": 6.987873,
+      "monthlyRate": 0.31,
+      "annualRate": 8.88,
+      "annualAverageRate": 7.47
+    },
+    {
+      "date": "2013-08-01",
+      "index": 6.980647,
+      "monthlyRate": -0.1,
+      "annualRate": 8.17,
+      "annualAverageRate": 7.42
+    },
+    {
+      "date": "2013-09-01",
+      "index": 7.034052,
+      "monthlyRate": 0.77,
+      "annualRate": 7.88,
+      "annualAverageRate": 7.32
+    },
+    {
+      "date": "2013-10-01",
+      "index": 7.160653,
+      "monthlyRate": 1.8,
+      "annualRate": 7.71,
+      "annualAverageRate": 7.32
+    },
+    {
+      "date": "2013-11-01",
+      "index": 7.161281,
+      "monthlyRate": 0.01,
+      "annualRate": 7.32,
+      "annualAverageRate": 7.39
+    },
+    {
+      "date": "2013-12-01",
+      "index": 7.194267,
+      "monthlyRate": 0.46,
+      "annualRate": 7.4,
+      "annualAverageRate": 7.49
+    },
+    {
+      "date": "2014-01-01",
+      "index": 7.336575,
+      "monthlyRate": 1.98,
+      "annualRate": 7.75,
+      "annualAverageRate": 7.53
+    },
+    {
+      "date": "2014-02-01",
+      "index": 7.36799,
+      "monthlyRate": 0.43,
+      "annualRate": 7.89,
+      "annualAverageRate": 7.6
+    },
+    {
+      "date": "2014-03-01",
+      "index": 7.450924,
+      "monthlyRate": 1.13,
+      "annualRate": 8.39,
+      "annualAverageRate": 7.7
+    },
+    {
+      "date": "2014-04-01",
+      "index": 7.551137,
+      "monthlyRate": 1.34,
+      "annualRate": 9.38,
+      "annualAverageRate": 7.97
+    },
+    {
+      "date": "2014-05-01",
+      "index": 7.580981,
+      "monthlyRate": 0.4,
+      "annualRate": 9.66,
+      "annualAverageRate": 8.23
+    },
+    {
+      "date": "2014-06-01",
+      "index": 7.604542,
+      "monthlyRate": 0.31,
+      "annualRate": 9.16,
+      "annualAverageRate": 8.31
+    },
+    {
+      "date": "2014-07-01",
+      "index": 7.639098,
+      "monthlyRate": 0.45,
+      "annualRate": 9.32,
+      "annualAverageRate": 8.35
+    },
+    {
+      "date": "2014-08-01",
+      "index": 7.646324,
+      "monthlyRate": 0.09,
+      "annualRate": 9.54,
+      "annualAverageRate": 8.46
+    },
+    {
+      "date": "2014-09-01",
+      "index": 7.657004,
+      "monthlyRate": 0.14,
+      "annualRate": 8.86,
+      "annualAverageRate": 8.54
+    },
+    {
+      "date": "2014-10-01",
+      "index": 7.802454,
+      "monthlyRate": 1.9,
+      "annualRate": 8.96,
+      "annualAverageRate": 8.65
+    },
+    {
+      "date": "2014-11-01",
+      "index": 7.816591,
+      "monthlyRate": 0.18,
+      "annualRate": 9.15,
+      "annualAverageRate": 8.8
+    },
+    {
+      "date": "2014-12-01",
+      "index": 7.782035,
+      "monthlyRate": -0.44,
+      "annualRate": 8.17,
+      "annualAverageRate": 8.85
+    },
+    {
+      "date": "2015-01-01",
+      "index": 7.867797,
+      "monthlyRate": 1.1,
+      "annualRate": 7.24,
+      "annualAverageRate": 8.8
+    },
+    {
+      "date": "2015-02-01",
+      "index": 7.924029,
+      "monthlyRate": 0.71,
+      "annualRate": 7.55,
+      "annualAverageRate": 8.77
+    },
+    {
+      "date": "2015-03-01",
+      "index": 8.017959,
+      "monthlyRate": 1.19,
+      "annualRate": 7.61,
+      "annualAverageRate": 8.7
+    },
+    {
+      "date": "2015-04-01",
+      "index": 8.148644,
+      "monthlyRate": 1.63,
+      "annualRate": 7.91,
+      "annualAverageRate": 8.57
+    },
+    {
+      "date": "2015-05-01",
+      "index": 8.194509,
+      "monthlyRate": 0.56,
+      "annualRate": 8.09,
+      "annualAverageRate": 8.45
+    },
+    {
+      "date": "2015-06-01",
+      "index": 8.152413,
+      "monthlyRate": -0.51,
+      "annualRate": 7.2,
+      "annualAverageRate": 8.28
+    },
+    {
+      "date": "2015-07-01",
+      "index": 8.159639,
+      "monthlyRate": 0.09,
+      "annualRate": 6.81,
+      "annualAverageRate": 8.07
+    },
+    {
+      "date": "2015-08-01",
+      "index": 8.19231,
+      "monthlyRate": 0.4,
+      "annualRate": 7.14,
+      "annualAverageRate": 7.88
+    },
+    {
+      "date": "2015-09-01",
+      "index": 8.265506,
+      "monthlyRate": 0.89,
+      "annualRate": 7.95,
+      "annualAverageRate": 7.8
+    },
+    {
+      "date": "2015-10-01",
+      "index": 8.393992,
+      "monthlyRate": 1.55,
+      "annualRate": 7.58,
+      "annualAverageRate": 7.69
+    },
+    {
+      "date": "2015-11-01",
+      "index": 8.44991,
+      "monthlyRate": 0.67,
+      "annualRate": 8.1,
+      "annualAverageRate": 7.61
+    },
+    {
+      "date": "2015-12-01",
+      "index": 8.467502,
+      "monthlyRate": 0.21,
+      "annualRate": 8.81,
+      "annualAverageRate": 7.67
+    },
+    {
+      "date": "2016-01-01",
+      "index": 8.621434,
+      "monthlyRate": 1.82,
+      "annualRate": 9.58,
+      "annualAverageRate": 7.87
+    },
+    {
+      "date": "2016-02-01",
+      "index": 8.619549,
+      "monthlyRate": -0.02,
+      "annualRate": 8.78,
+      "annualAverageRate": 7.97
+    },
+    {
+      "date": "2016-03-01",
+      "index": 8.616093,
+      "monthlyRate": -0.04,
+      "annualRate": 7.46,
+      "annualAverageRate": 7.96
+    },
+    {
+      "date": "2016-04-01",
+      "index": 8.683635,
+      "monthlyRate": 0.78,
+      "annualRate": 6.57,
+      "annualAverageRate": 7.84
+    },
+    {
+      "date": "2016-05-01",
+      "index": 8.733898,
+      "monthlyRate": 0.58,
+      "annualRate": 6.58,
+      "annualAverageRate": 7.71
+    },
+    {
+      "date": "2016-06-01",
+      "index": 8.775052,
+      "monthlyRate": 0.47,
+      "annualRate": 7.64,
+      "annualAverageRate": 7.74
+    },
+    {
+      "date": "2016-07-01",
+      "index": 8.877149,
+      "monthlyRate": 1.16,
+      "annualRate": 8.79,
+      "annualAverageRate": 7.91
+    },
+    {
+      "date": "2016-08-01",
+      "index": 8.851389,
+      "monthlyRate": -0.29,
+      "annualRate": 8.05,
+      "annualAverageRate": 7.98
+    },
+    {
+      "date": "2016-09-01",
+      "index": 8.867411,
+      "monthlyRate": 0.18,
+      "annualRate": 7.28,
+      "annualAverageRate": 7.92
+    },
+    {
+      "date": "2016-10-01",
+      "index": 8.994954,
+      "monthlyRate": 1.44,
+      "annualRate": 7.16,
+      "annualAverageRate": 7.89
+    },
+    {
+      "date": "2016-11-01",
+      "index": 9.041448,
+      "monthlyRate": 0.52,
+      "annualRate": 7.0,
+      "annualAverageRate": 7.79
+    },
+    {
+      "date": "2016-12-01",
+      "index": 9.190039,
+      "monthlyRate": 1.64,
+      "annualRate": 8.53,
+      "annualAverageRate": 7.78
+    },
+    {
+      "date": "2017-01-01",
+      "index": 9.416224,
+      "monthlyRate": 2.46,
+      "annualRate": 9.22,
+      "annualAverageRate": 7.76
+    },
+    {
+      "date": "2017-02-01",
+      "index": 9.492562,
+      "monthlyRate": 0.81,
+      "annualRate": 10.13,
+      "annualAverageRate": 7.88
+    },
+    {
+      "date": "2017-03-01",
+      "index": 9.589005,
+      "monthlyRate": 1.02,
+      "annualRate": 11.29,
+      "annualAverageRate": 8.21
+    },
+    {
+      "date": "2017-04-01",
+      "index": 9.714349,
+      "monthlyRate": 1.31,
+      "annualRate": 11.87,
+      "annualAverageRate": 8.66
+    },
+    {
+      "date": "2017-05-01",
+      "index": 9.757701,
+      "monthlyRate": 0.45,
+      "annualRate": 11.72,
+      "annualAverageRate": 9.09
+    },
+    {
+      "date": "2017-06-01",
+      "index": 9.731627,
+      "monthlyRate": -0.27,
+      "annualRate": 10.9,
+      "annualAverageRate": 9.36
+    },
+    {
+      "date": "2017-07-01",
+      "index": 9.746078,
+      "monthlyRate": 0.15,
+      "annualRate": 9.79,
+      "annualAverageRate": 9.44
+    },
+    {
+      "date": "2017-08-01",
+      "index": 9.796656,
+      "monthlyRate": 0.52,
+      "annualRate": 10.68,
+      "annualAverageRate": 9.66
+    },
+    {
+      "date": "2017-09-01",
+      "index": 9.860427,
+      "monthlyRate": 0.65,
+      "annualRate": 11.2,
+      "annualAverageRate": 9.98
+    },
+    {
+      "date": "2017-10-01",
+      "index": 10.065251,
+      "monthlyRate": 2.08,
+      "annualRate": 11.9,
+      "annualAverageRate": 10.37
+    },
+    {
+      "date": "2017-11-01",
+      "index": 10.215413,
+      "monthlyRate": 1.49,
+      "annualRate": 12.98,
+      "annualAverageRate": 10.87
+    },
+    {
+      "date": "2017-12-01",
+      "index": 10.285467,
+      "monthlyRate": 0.69,
+      "annualRate": 11.92,
+      "annualAverageRate": 11.14
+    },
+    {
+      "date": "2018-01-01",
+      "index": 10.390392,
+      "monthlyRate": 1.02,
+      "annualRate": 10.35,
+      "annualAverageRate": 11.23
+    },
+    {
+      "date": "2018-02-01",
+      "index": 10.466416,
+      "monthlyRate": 0.73,
+      "annualRate": 10.26,
+      "annualAverageRate": 11.23
+    },
+    {
+      "date": "2018-03-01",
+      "index": 10.570398,
+      "monthlyRate": 0.99,
+      "annualRate": 10.23,
+      "annualAverageRate": 11.14
+    },
+    {
+      "date": "2018-04-01",
+      "index": 10.76831,
+      "monthlyRate": 1.87,
+      "annualRate": 10.85,
+      "annualAverageRate": 11.06
+    },
+    {
+      "date": "2018-05-01",
+      "index": 10.942976,
+      "monthlyRate": 1.62,
+      "annualRate": 12.15,
+      "annualAverageRate": 11.1
+    },
+    {
+      "date": "2018-06-01",
+      "index": 11.228849,
+      "monthlyRate": 2.61,
+      "annualRate": 15.39,
+      "annualAverageRate": 11.49
+    },
+    {
+      "date": "2018-07-01",
+      "index": 11.290736,
+      "monthlyRate": 0.55,
+      "annualRate": 15.85,
+      "annualAverageRate": 12.0
+    },
+    {
+      "date": "2018-08-01",
+      "index": 11.549907,
+      "monthlyRate": 2.3,
+      "annualRate": 17.9,
+      "annualAverageRate": 12.61
+    },
+    {
+      "date": "2018-09-01",
+      "index": 12.278098,
+      "monthlyRate": 6.3,
+      "annualRate": 24.52,
+      "annualAverageRate": 13.75
+    },
+    {
+      "date": "2018-10-01",
+      "index": 12.605753,
+      "monthlyRate": 2.67,
+      "annualRate": 25.24,
+      "annualAverageRate": 14.9
+    },
+    {
+      "date": "2018-11-01",
+      "index": 12.423862,
+      "monthlyRate": -1.44,
+      "annualRate": 21.62,
+      "annualAverageRate": 15.63
+    },
+    {
+      "date": "2018-12-01",
+      "index": 12.373599,
+      "monthlyRate": -0.4,
+      "annualRate": 20.3,
+      "annualAverageRate": 16.33
+    },
+    {
+      "date": "2019-01-01",
+      "index": 12.505226,
+      "monthlyRate": 1.06,
+      "annualRate": 20.35,
+      "annualAverageRate": 17.16
+    },
+    {
+      "date": "2019-02-01",
+      "index": 12.525331,
+      "monthlyRate": 0.16,
+      "annualRate": 19.67,
+      "annualAverageRate": 17.93
+    },
+    {
+      "date": "2019-03-01",
+      "index": 12.654131,
+      "monthlyRate": 1.03,
+      "annualRate": 19.71,
+      "annualAverageRate": 18.7
+    },
+    {
+      "date": "2019-04-01",
+      "index": 12.868379,
+      "monthlyRate": 1.69,
+      "annualRate": 19.5,
+      "annualAverageRate": 19.39
+    },
+    {
+      "date": "2019-05-01",
+      "index": 12.990582,
+      "monthlyRate": 0.95,
+      "annualRate": 18.71,
+      "annualAverageRate": 19.91
+    },
+    {
+      "date": "2019-06-01",
+      "index": 12.994038,
+      "monthlyRate": 0.03,
+      "annualRate": 15.72,
+      "annualAverageRate": 19.88
+    },
+    {
+      "date": "2019-07-01",
+      "index": 13.170274,
+      "monthlyRate": 1.36,
+      "annualRate": 16.65,
+      "annualAverageRate": 19.91
+    },
+    {
+      "date": "2019-08-01",
+      "index": 13.283367,
+      "monthlyRate": 0.86,
+      "annualRate": 15.01,
+      "annualAverageRate": 19.62
+    },
+    {
+      "date": "2019-09-01",
+      "index": 13.415308,
+      "monthlyRate": 0.99,
+      "annualRate": 9.26,
+      "annualAverageRate": 18.27
+    },
+    {
+      "date": "2019-10-01",
+      "index": 13.683903,
+      "monthlyRate": 2.0,
+      "annualRate": 8.55,
+      "annualAverageRate": 16.81
+    },
+    {
+      "date": "2019-11-01",
+      "index": 13.736052,
+      "monthlyRate": 0.38,
+      "annualRate": 10.56,
+      "annualAverageRate": 15.87
+    },
+    {
+      "date": "2019-12-01",
+      "index": 13.838149,
+      "monthlyRate": 0.74,
+      "annualRate": 11.84,
+      "annualAverageRate": 15.18
+    },
+    {
+      "date": "2020-01-01",
+      "index": 14.025066,
+      "monthlyRate": 1.35,
+      "annualRate": 12.15,
+      "annualAverageRate": 14.52
+    },
+    {
+      "date": "2020-02-01",
+      "index": 14.074387,
+      "monthlyRate": 0.35,
+      "annualRate": 12.37,
+      "annualAverageRate": 13.94
+    },
+    {
+      "date": "2020-03-01",
+      "index": 14.154809,
+      "monthlyRate": 0.57,
+      "annualRate": 11.86,
+      "annualAverageRate": 13.33
+    },
+    {
+      "date": "2020-04-01",
+      "index": 14.275755,
+      "monthlyRate": 0.85,
+      "annualRate": 10.94,
+      "annualAverageRate": 12.66
+    },
+    {
+      "date": "2020-05-01",
+      "index": 14.470212,
+      "monthlyRate": 1.36,
+      "annualRate": 11.39,
+      "annualAverageRate": 12.1
+    },
+    {
+      "date": "2020-06-01",
+      "index": 14.634196,
+      "monthlyRate": 1.13,
+      "annualRate": 12.62,
+      "annualAverageRate": 11.88
+    },
+    {
+      "date": "2020-07-01",
+      "index": 14.719644,
+      "monthlyRate": 0.58,
+      "annualRate": 11.76,
+      "annualAverageRate": 11.51
+    },
+    {
+      "date": "2020-08-01",
+      "index": 14.846873,
+      "monthlyRate": 0.86,
+      "annualRate": 11.77,
+      "annualAverageRate": 11.27
+    },
+    {
+      "date": "2020-09-01",
+      "index": 14.991381,
+      "monthlyRate": 0.97,
+      "annualRate": 11.75,
+      "annualAverageRate": 11.47
+    },
+    {
+      "date": "2020-10-01",
+      "index": 15.310868,
+      "monthlyRate": 2.13,
+      "annualRate": 11.89,
+      "annualAverageRate": 11.74
+    },
+    {
+      "date": "2020-11-01",
+      "index": 15.662711,
+      "monthlyRate": 2.3,
+      "annualRate": 14.03,
+      "annualAverageRate": 12.04
+    },
+    {
+      "date": "2020-12-01",
+      "index": 15.858425,
+      "monthlyRate": 1.25,
+      "annualRate": 14.6,
+      "annualAverageRate": 12.28
+    },
+    {
+      "date": "2021-01-01",
+      "index": 16.125135,
+      "monthlyRate": 1.68,
+      "annualRate": 14.97,
+      "annualAverageRate": 12.53
+    },
+    {
+      "date": "2021-02-01",
+      "index": 16.271527,
+      "monthlyRate": 0.91,
+      "annualRate": 15.61,
+      "annualAverageRate": 12.81
+    },
+    {
+      "date": "2021-03-01",
+      "index": 16.446507,
+      "monthlyRate": 1.08,
+      "annualRate": 16.19,
+      "annualAverageRate": 13.18
+    },
+    {
+      "date": "2021-04-01",
+      "index": 16.722641,
+      "monthlyRate": 1.68,
+      "annualRate": 17.14,
+      "annualAverageRate": 13.7
+    },
+    {
+      "date": "2021-05-01",
+      "index": 16.871233,
+      "monthlyRate": 0.89,
+      "annualRate": 16.59,
+      "annualAverageRate": 14.13
+    },
+    {
+      "date": "2021-06-01",
+      "index": 17.198887,
+      "monthlyRate": 1.94,
+      "annualRate": 17.53,
+      "annualAverageRate": 14.55
+    },
+    {
+      "date": "2021-07-01",
+      "index": 17.509264,
+      "monthlyRate": 1.8,
+      "annualRate": 18.95,
+      "annualAverageRate": 15.15
+    },
+    {
+      "date": "2021-08-01",
+      "index": 17.705291,
+      "monthlyRate": 1.12,
+      "annualRate": 19.25,
+      "annualAverageRate": 15.78
+    },
+    {
+      "date": "2021-09-01",
+      "index": 17.927079,
+      "monthlyRate": 1.25,
+      "annualRate": 19.58,
+      "annualAverageRate": 16.42
+    },
+    {
+      "date": "2021-10-01",
+      "index": 18.356203,
+      "monthlyRate": 2.39,
+      "annualRate": 19.89,
+      "annualAverageRate": 17.09
+    },
+    {
+      "date": "2021-11-01",
+      "index": 19.000831,
+      "monthlyRate": 3.51,
+      "annualRate": 21.31,
+      "annualAverageRate": 17.71
+    },
+    {
+      "date": "2021-12-01",
+      "index": 21.580287,
+      "monthlyRate": 13.58,
+      "annualRate": 36.08,
+      "annualAverageRate": 19.6
+    },
+    {
+      "date": "2022-01-01",
+      "index": 23.976596,
+      "monthlyRate": 11.1,
+      "annualRate": 48.69,
+      "annualAverageRate": 22.58
+    },
+    {
+      "date": "2022-02-01",
+      "index": 25.129513,
+      "monthlyRate": 4.81,
+      "annualRate": 54.44,
+      "annualAverageRate": 25.98
+    },
+    {
+      "date": "2022-03-01",
+      "index": 26.502647,
+      "monthlyRate": 5.46,
+      "annualRate": 61.14,
+      "annualAverageRate": 29.88
+    },
+    {
+      "date": "2022-04-01",
+      "index": 28.423653,
+      "monthlyRate": 7.25,
+      "annualRate": 69.97,
+      "annualAverageRate": 34.46
+    },
+    {
+      "date": "2022-05-01",
+      "index": 29.270905,
+      "monthlyRate": 2.98,
+      "annualRate": 73.5,
+      "annualAverageRate": 39.33
+    },
+    {
+      "date": "2022-06-01",
+      "index": 30.720377,
+      "monthlyRate": 4.95,
+      "annualRate": 78.62,
+      "annualAverageRate": 44.54
+    },
+    {
+      "date": "2022-07-01",
+      "index": 31.446998,
+      "monthlyRate": 2.37,
+      "annualRate": 79.6,
+      "annualAverageRate": 49.65
+    },
+    {
+      "date": "2022-08-01",
+      "index": 31.90628,
+      "monthlyRate": 1.46,
+      "annualRate": 80.21,
+      "annualAverageRate": 54.69
+    },
+    {
+      "date": "2022-09-01",
+      "index": 32.887673,
+      "monthlyRate": 3.08,
+      "annualRate": 83.45,
+      "annualAverageRate": 59.91
+    },
+    {
+      "date": "2022-10-01",
+      "index": 34.05347,
+      "monthlyRate": 3.54,
+      "annualRate": 85.51,
+      "annualAverageRate": 65.26
+    },
+    {
+      "date": "2022-11-01",
+      "index": 35.035492,
+      "monthlyRate": 2.88,
+      "annualRate": 84.39,
+      "annualAverageRate": 70.36
+    },
+    {
+      "date": "2022-12-01",
+      "index": 35.449851,
+      "monthlyRate": 1.18,
+      "annualRate": 64.27,
+      "annualAverageRate": 72.31
+    },
+    {
+      "date": "2023-01-01",
+      "index": 37.806892,
+      "monthlyRate": 6.65,
+      "annualRate": 57.68,
+      "annualAverageRate": 72.45
+    },
+    {
+      "date": "2023-02-01",
+      "index": 38.995936,
+      "monthlyRate": 3.15,
+      "annualRate": 55.18,
+      "annualAverageRate": 71.83
+    },
+    {
+      "date": "2023-03-01",
+      "index": 39.88874,
+      "monthlyRate": 2.29,
+      "annualRate": 50.51,
+      "annualAverageRate": 70.2
+    },
+    {
+      "date": "2023-04-01",
+      "index": 40.840289,
+      "monthlyRate": 2.39,
+      "annualRate": 43.68,
+      "annualAverageRate": 67.2
+    },
+    {
+      "date": "2023-05-01",
+      "index": 40.857881,
+      "monthlyRate": 0.04,
+      "annualRate": 39.59,
+      "annualAverageRate": 63.72
+    },
+    {
+      "date": "2023-06-01",
+      "index": 42.459714,
+      "monthlyRate": 3.92,
+      "annualRate": 38.21,
+      "annualAverageRate": 59.95
+    },
+    {
+      "date": "2023-07-01",
+      "index": 46.488642,
+      "monthlyRate": 9.49,
+      "annualRate": 47.83,
+      "annualAverageRate": 57.45
+    },
+    {
+      "date": "2023-08-01",
+      "index": 50.712968,
+      "monthlyRate": 9.09,
+      "annualRate": 58.94,
+      "annualAverageRate": 56.28
+    },
+    {
+      "date": "2023-09-01",
+      "index": 53.123414,
+      "monthlyRate": 4.75,
+      "annualRate": 61.53,
+      "annualAverageRate": 55.3
+    },
+    {
+      "date": "2023-10-01",
+      "index": 54.947662,
+      "monthlyRate": 3.43,
+      "annualRate": 61.36,
+      "annualAverageRate": 54.26
+    },
+    {
+      "date": "2023-11-01",
+      "index": 56.750548,
+      "monthlyRate": 3.28,
+      "annualRate": 61.98,
+      "annualAverageRate": 53.4
+    },
+    {
+      "date": "2023-12-01",
+      "index": 58.411754,
+      "monthlyRate": 2.93,
+      "annualRate": 64.77,
+      "annualAverageRate": 53.86
+    },
+    {
+      "date": "2024-01-01",
+      "index": 62.327275,
+      "monthlyRate": 6.7,
+      "annualRate": 64.86,
+      "annualAverageRate": 54.72
+    },
+    {
+      "date": "2024-02-01",
+      "index": 65.150195,
+      "monthlyRate": 4.53,
+      "annualRate": 67.07,
+      "annualAverageRate": 55.91
+    },
+    {
+      "date": "2024-03-01",
+      "index": 67.210681,
+      "monthlyRate": 3.16,
+      "annualRate": 68.5,
+      "annualAverageRate": 57.5
+    },
+    {
+      "date": "2024-04-01",
+      "index": 69.347819,
+      "monthlyRate": 3.18,
+      "annualRate": 69.8,
+      "annualAverageRate": 59.64
+    },
+    {
+      "date": "2024-05-01",
+      "index": 71.683497,
+      "monthlyRate": 3.37,
+      "annualRate": 75.45,
+      "annualAverageRate": 62.51
+    },
+    {
+      "date": "2024-06-01",
+      "index": 72.859662,
+      "monthlyRate": 1.64,
+      "annualRate": 71.6,
+      "annualAverageRate": 65.07
+    },
+    {
+      "date": "2024-07-01",
+      "index": 75.209791,
+      "monthlyRate": 3.23,
+      "annualRate": 61.78,
+      "annualAverageRate": 65.93
+    },
+    {
+      "date": "2024-08-01",
+      "index": 77.070794,
+      "monthlyRate": 2.47,
+      "annualRate": 51.97,
+      "annualAverageRate": 64.91
+    },
+    {
+      "date": "2024-09-01",
+      "index": 79.358408,
+      "monthlyRate": 2.97,
+      "annualRate": 49.38,
+      "annualAverageRate": 63.47
+    },
+    {
+      "date": "2024-10-01",
+      "index": 81.643823,
+      "monthlyRate": 2.88,
+      "annualRate": 48.58,
+      "annualAverageRate": 62.02
+    },
+    {
+      "date": "2024-11-01",
+      "index": 83.475925,
+      "monthlyRate": 2.24,
+      "annualRate": 47.09,
+      "annualAverageRate": 60.45
+    },
+    {
+      "date": "2024-12-01",
+      "index": 84.334173,
+      "monthlyRate": 1.03,
+      "annualRate": 44.38,
+      "annualAverageRate": 58.51
+    },
+    {
+      "date": "2025-01-01",
+      "index": 88.578291,
+      "monthlyRate": 5.03,
+      "annualRate": 42.12,
+      "annualAverageRate": 56.35
+    },
+    {
+      "date": "2025-02-01",
+      "index": 90.59197,
+      "monthlyRate": 2.27,
+      "annualRate": 39.05,
+      "annualAverageRate": 53.83
+    },
+    {
+      "date": "2025-03-01",
+      "index": 92.820524,
+      "monthlyRate": 2.46,
+      "annualRate": 38.1,
+      "annualAverageRate": 51.26
+    },
+    {
+      "date": "2025-04-01",
+      "index": 95.601977,
+      "monthlyRate": 3.0,
+      "annualRate": 37.86,
+      "annualAverageRate": 48.73
+    },
+    {
+      "date": "2025-05-01",
+      "index": 97.063071,
+      "monthlyRate": 1.53,
+      "annualRate": 35.41,
+      "annualAverageRate": 45.8
+    },
+    {
+      "date": "2025-06-01",
+      "index": 98.395995,
+      "monthlyRate": 1.37,
+      "annualRate": 35.05,
+      "annualAverageRate": 43.23
+    },
+    {
+      "date": "2025-07-01",
+      "index": 100.421925,
+      "monthlyRate": 2.06,
+      "annualRate": 33.52,
+      "annualAverageRate": 41.13
+    },
+    {
+      "date": "2025-08-01",
+      "index": 102.465761,
+      "monthlyRate": 2.04,
+      "annualRate": 32.95,
+      "annualAverageRate": 39.62
+    },
+    {
+      "date": "2025-09-01",
+      "index": 105.780006,
+      "monthlyRate": 3.23,
+      "annualRate": 33.29,
+      "annualAverageRate": 38.36
+    },
+    {
+      "date": "2025-10-01",
+      "index": 108.477581,
+      "monthlyRate": 2.55,
+      "annualRate": 32.87,
+      "annualAverageRate": 37.15
+    },
+    {
+      "date": "2025-11-01",
+      "index": 109.415936,
+      "monthlyRate": 0.87,
+      "annualRate": 31.07,
+      "annualAverageRate": 35.91
+    },
+    {
+      "date": "2025-12-01",
+      "index": 110.386963,
+      "monthlyRate": 0.89,
+      "annualRate": 30.89,
+      "annualAverageRate": 34.88
+    },
+    {
+      "date": "2026-01-01",
+      "index": 115.73,
+      "monthlyRate": 4.84,
+      "annualRate": 30.65,
+      "annualAverageRate": 33.98
+    },
+    {
+      "date": "2026-02-01",
+      "index": 119.16,
+      "monthlyRate": 2.96,
+      "annualRate": 31.53,
+      "annualAverageRate": 33.39
+    },
+    {
+      "date": "2026-03-01",
+      "index": 121.47,
+      "monthlyRate": 1.94,
+      "annualRate": 30.87,
+      "annualAverageRate": 32.82
+    },
+    {
+      "date": "2026-04-01",
+      "index": 126.55,
+      "monthlyRate": 4.18,
+      "annualRate": 32.37,
+      "annualAverageRate": 32.43
+    },
+    {
+      "date": "2026-05-01",
+      "index": 128.72,
+      "monthlyRate": 1.71,
+      "annualRate": 32.61,
+      "annualAverageRate": 32.24
+    },
+    {
+      "date": "2026-06-01",
+      "index": 129.99,
+      "monthlyRate": 0.99,
+      "annualRate": 32.11,
+      "annualAverageRate": 32.03
+    },
+    {
+      "date": "2026-07-01",
+      "index": 132.31,
+      "monthlyRate": 1.78,
+      "annualRate": 31.75,
+      "annualAverageRate": 31.9
+    },
+    {
+      "date": "2026-08-01",
+      "index": 134.75,
+      "monthlyRate": 1.84,
+      "annualRate": 31.51,
+      "annualAverageRate": 31.79
+    },
+    {
+      "date": "2026-09-01",
+      "index": 137.23,
+      "monthlyRate": 1.84,
+      "annualRate": 29.73,
+      "annualAverageRate": 31.49
+    },
+    {
+      "date": "2026-10-01",
+      "index": 140.77,
+      "monthlyRate": 2.58,
+      "annualRate": 29.77,
+      "annualAverageRate": 31.23
+    },
+    {
+      "date": "2026-11-01",
+      "index": 142.33,
+      "monthlyRate": 1.11,
+      "annualRate": 30.08,
+      "annualAverageRate": 31.13
+    }
+  ]
+}

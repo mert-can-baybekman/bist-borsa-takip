@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFundGroupPerformance } from '../src/fund-theme-history.js';
+import { buildFundGroupPerformance, buildInflationPerformance } from '../src/fund-theme-history.js';
 
 function makeHistory(startDate, endDate, initialPrice, totalReturn) {
   const history = [];
@@ -57,4 +57,25 @@ test('group performance uses shorter histories for short windows and rejects sta
     { id: 'stale', history: makeHistory('2024-01-01', '2025-10-01', 100, 20) }
   ], 30);
   assert.equal(stale.fundCount, 1);
+});
+
+test('inflation performance normalizes monthly CPI observations to the chart window', () => {
+  const result = buildInflationPerformance([
+    { date: '2025-01-01', index: 100 },
+    { date: '01.02.2025', index: 102 },
+    { date: '2025-03-01', index: 103 },
+    { date: '2025-04-01', index: 105 },
+    { date: '2025-05-01', index: 0 }
+  ], '2025-01-15', '2025-04-15');
+
+  assert.deepEqual(result.points.map(point => point.date), [
+    '2025-01-15',
+    '2025-02-01',
+    '2025-03-01',
+    '2025-04-01'
+  ]);
+  assert.equal(result.points[0].value, 0);
+  assert.ok(Math.abs(result.points[1].value - 2) < 1e-9);
+  assert.ok(Math.abs(result.points.at(-1).value - 5) < 1e-9);
+  assert.deepEqual(buildInflationPerformance([], '2025-01-01', '2025-04-01'), { points: [] });
 });
