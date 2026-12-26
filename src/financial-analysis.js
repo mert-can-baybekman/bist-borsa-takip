@@ -1,4 +1,4 @@
-import { filterFundHistoryByDays, normalizeFundHistory } from './fund-history.js';
+import { filterFundHistoryByDays, normalizeFundHistory, parseTurkishOrIsoDate } from './fund-history.js';
 
 export { filterFundHistoryByDays, normalizeFundHistory };
 
@@ -234,4 +234,33 @@ export function buildNormalizedComparisonSeries(seriesList, days) {
       };
     })
   };
+}
+
+export function buildInflationComparisonHistory(cpiHistory, referenceHistory, days) {
+  const reference = filterFundHistoryByDays(normalizeFundHistory(referenceHistory), Number(days));
+  if (reference.length < 2 || !Array.isArray(cpiHistory)) return [];
+
+  const observations = cpiHistory
+    .map(item => {
+      const date = parseTurkishOrIsoDate(item?.date);
+      const index = finiteNumber(item?.index);
+      return date && index !== null && index > 0
+        ? { date: date.toISOString().slice(0, 10), timestamp: date.getTime(), index }
+        : null;
+    })
+    .filter(Boolean)
+    .sort((left, right) => left.timestamp - right.timestamp);
+  const start = reference[0];
+  const end = reference[reference.length - 1];
+  const base = observations.filter(item => item.timestamp <= start.timestamp).at(-1);
+  const latest = observations.filter(item => item.timestamp <= end.timestamp).at(-1);
+  if (!base || !latest) return [];
+
+  return [
+    { date: start.date, close: base.index },
+    ...observations
+      .filter(item => item.timestamp > start.timestamp && item.timestamp < end.timestamp)
+      .map(item => ({ date: item.date, close: item.index })),
+    { date: end.date, close: latest.index }
+  ];
 }

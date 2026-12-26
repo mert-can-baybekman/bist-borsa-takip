@@ -26,14 +26,14 @@
     <section class="grid lg:grid-cols-[340px_1fr] gap-5">
       <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-4 space-y-4">
         <div>
-          <label for="assetSearch" class="text-xs text-slate-400 block mb-1">Hisse veya fon ara</label>
+          <label for="assetSearch" class="text-xs text-slate-400 block mb-1">Karşılaştırılacak hisse veya fon ara</label>
           <input id="assetSearch" type="search" placeholder="Kod veya ad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
         </div>
         <div>
           <label for="assetSelect" class="text-xs text-slate-400 block mb-1">Varlık seç</label>
           <select id="assetSelect" size="7" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white"></select>
         </div>
-        <button id="addAsset" class="w-full bg-sky-600 hover:bg-sky-500 rounded-xl py-2 text-sm font-bold text-white">Karşılaştırmaya ekle</button>
+        <button id="addAsset" class="w-full bg-sky-600 hover:bg-sky-500 rounded-xl py-2 text-sm font-bold text-white">Grafiğe ekle</button>
         <div>
           <h2 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Karşılaştırılanlar (en fazla 3)</h2>
           <div id="selectedAssets" class="space-y-2 text-sm"></div>
@@ -43,7 +43,9 @@
           <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="XU100"> BIST 100 (XU100)</label>
           <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="USDTRY"> USD/TRY</label>
           <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="ALTIN"> Gram Altın</label>
+          <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="CPI"> Enflasyon (TÜFE)</label>
         </fieldset>
+        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; son açıklanan endeks değeri sonraki aylık gözleme kadar taşınır.</p>
       </div>
 
       <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
@@ -66,7 +68,7 @@
   </main>
 
   <script type="module">
-    import { buildNormalizedComparisonSeries } from './src/financial-analysis.js';
+    import { buildInflationComparisonHistory, buildNormalizedComparisonSeries } from './src/financial-analysis.js';
     import { normalizeFundHistory } from './src/fund-history.js';
 
     let marketData;
@@ -75,7 +77,10 @@
     let chart;
     const requestedFund = new URLSearchParams(window.location.search).get('fon');
     const historyCache = new Map();
-    const palette = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb7185', '#2dd4bf'];
+    const palette = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb7185', '#2dd4bf', '#f97316', '#e879f9'];
+    let cpiHistory;
+    let cpiHistoryPromise;
+    let renderVersion = 0;
 
     function safeText(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -136,6 +141,26 @@
       return history;
     }
 
+    async function loadCpiHistory() {
+      if (cpiHistory) return cpiHistory;
+      if (!cpiHistoryPromise) {
+        cpiHistoryPromise = (async () => {
+          const response = await fetch('data/tuik-cpi.json');
+          if (!response.ok) throw new Error(`TÜFE geçmişi alınamadı (HTTP ${response.status})`);
+          const json = await response.json();
+          if (!Array.isArray(json.history)) throw new Error('TÜFE geçmişi beklenen formatta değil');
+          return json.history;
+        })();
+      }
+      try {
+        cpiHistory = await cpiHistoryPromise;
+        return cpiHistory;
+      } catch (error) {
+        cpiHistoryPromise = null;
+        throw error;
+      }
+    }
+
     function benchmarkSeries(key) {
       const values = key === 'XU100'
         ? marketData.indices?.XU100?.history
@@ -147,6 +172,7 @@
     }
 
     async function renderChart() {
+      const version = ++renderVersion;
       const status = document.getElementById('chartStatus');
       const benchmarks = [...document.querySelectorAll('fieldset input:checked')].map(input => input.value);
       if (selected.length + benchmarks.length === 0) {
@@ -161,10 +187,32 @@
           label: asset.label,
           history: await loadHistory(asset)
         })));
-        const series = [...assets, ...benchmarks.map(benchmarkSeries)];
+        const series = [
+          ...assets,
+          ...benchmarks.filter(key => key !== 'CPI').map(benchmarkSeries)
+        ];
+        if (benchmarks.includes('CPI')) {
+          const referenceHistory = series
+            .map(item => normalizeFundHistory(item.history))
+            .filter(history => history.length > 1)
+            .sort((left, right) => right[right.length - 1].timestamp - left[left.length - 1].timestamp)[0]
+            || normalizeFundHistory(marketData.indices?.XU100?.history || []);
+          const inflationHistory = buildInflationComparisonHistory(
+            await loadCpiHistory(),
+            referenceHistory,
+            periodDays
+          );
+          if (inflationHistory.length < 2) {
+            throw new Error('Seçilen dönem için TÜFE karşılaştırması oluşturulamadı.');
+          }
+          series.push({ label: 'Enflasyon (TÜFE)', history: inflationHistory });
+        }
         const comparison = buildNormalizedComparisonSeries(series, periodDays);
+        if (version !== renderVersion) return;
         if (comparison.datasets.length === 0) {
           status.textContent = 'Seçilen dönem için yeterli ortak tarihçe bulunamadı.';
+          if (chart) chart.destroy();
+          chart = null;
           return;
         }
         status.textContent = `${comparison.labels.length} tarih noktası`;
@@ -214,7 +262,7 @@
           }
         });
       } catch (error) {
-        status.textContent = error.message;
+        if (version === renderVersion) status.textContent = error.message;
       }
     }
 

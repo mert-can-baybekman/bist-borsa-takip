@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildInflationComparisonHistory,
   buildNormalizedComparisonSeries,
   calculateDcaBacktest,
   calculateRiskMetrics,
@@ -87,4 +88,23 @@ test('comparison series normalizes each asset to a zero-percent baseline', () =>
   ], 30);
   assert.equal(result.labels.length, 2);
   assert.deepEqual(result.datasets.map(dataset => dataset.data.map(value => Number(value.toFixed(8)))), [[0, 10], [0, -10]]);
+});
+
+test('inflation comparison carries monthly CPI values across the selected daily window', () => {
+  const referenceHistory = dailyHistory(Array.from({ length: 60 }, (_, index) => 100 + index), '2026-01-15');
+  const inflationHistory = [
+    { date: '2026-01-01', index: 100 },
+    { date: '2026-02-01', index: 102 },
+    { date: '2026-03-01', index: 103 }
+  ];
+  const cpiHistory = buildInflationComparisonHistory(inflationHistory, referenceHistory, 90);
+  const comparison = buildNormalizedComparisonSeries([
+    { label: 'Enflasyon (TÜFE)', history: cpiHistory }
+  ], 90);
+
+  assert.deepEqual(cpiHistory.map(item => item.date), [
+    '2026-01-15', '2026-02-01', '2026-03-01', '2026-03-15'
+  ]);
+  assert.deepEqual(comparison.datasets[0].data.map(value => Number(value.toFixed(8))), [0, 2, 3, 3]);
+  assert.deepEqual(buildInflationComparisonHistory(inflationHistory, referenceHistory, 0), []);
 });

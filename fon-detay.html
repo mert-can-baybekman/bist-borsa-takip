@@ -85,7 +85,23 @@
           <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="XU100"> BIST 100</label>
           <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="ALTIN"> Gram altın</label>
           <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="USDTRY"> USD/TRY</label>
+          <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="CPI"> Enflasyon (TÜFE)</label>
         </fieldset>
+        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; son açıklanan endeks değeri sonraki aylık gözleme kadar taşınır.</p>
+        <div class="border-t border-slate-800 pt-3 space-y-3">
+          <div>
+            <label for="comparisonSearch" class="text-xs text-slate-400 block mb-1">Karşılaştırılacak hisse veya fon ara</label>
+            <input id="comparisonSearch" type="search" placeholder="Kod veya ad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="comparisonSelect" size="4" class="min-w-0 flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-white"></select>
+            <button id="addComparisonAsset" class="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500 sm:self-start">Grafiğe ekle</button>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Eklenen varlıklar (en fazla 3)</h3>
+            <div id="comparisonAssets" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
       </article>
 
       <aside class="space-y-4">
@@ -161,18 +177,29 @@
   </main>
 
   <script type="module">
-    import { filterFundHistoryByDays, normalizeFundHistory, buildNormalizedComparisonSeries } from './src/financial-analysis.js';
+    import {
+      buildInflationComparisonHistory,
+      buildNormalizedComparisonSeries,
+      filterFundHistoryByDays,
+      normalizeFundHistory
+    } from './src/financial-analysis.js';
 
     const FAVORITES_KEY = 'bist_terminal_favorites_v1';
     const params = new URLSearchParams(location.search);
     const requestedFund = params.get('fon') || params.get('code') || '';
-    const colors = ['#38bdf8', '#f59e0b', '#a78bfa', '#34d399'];
+    const colors = ['#38bdf8', '#f59e0b', '#a78bfa', '#34d399', '#fb7185', '#2dd4bf', '#f97316', '#e879f9'];
     let data;
     let fund;
     let history = [];
     let periodDays = 30;
     let chart;
+    let cpiHistory;
+    let cpiHistoryPromise;
+    let chartRenderVersion = 0;
+    let comparisonAssets = [];
+    let comparisonOptions = [];
     const extraCharts = [];
+    const comparisonHistoryCache = new Map();
 
     function safe(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -208,6 +235,79 @@
     function isQualifiedFund(item) {
       return ['GYF', 'GSYF'].includes(item.tefasFundType)
         || /SERBEST/i.test(`${item.category || ''} ${item.name || ''}`);
+    }
+
+    function buildComparisonOptions() {
+      const options = [];
+      for (const [symbol, stock] of Object.entries(data.stocks || {})) {
+        options.push({ key: `stock:${symbol}`, label: `${symbol} — ${stock.name || symbol}` });
+      }
+      for (const [id, item] of Object.entries(data.funds || {})) {
+        if (id !== fund.id && !isQualifiedFund(item)) {
+          options.push({ key: `fund:${id}`, label: `${item.code} — ${item.name || item.code}` });
+        }
+      }
+      return options.sort((left, right) => left.label.localeCompare(right.label, 'tr'));
+    }
+
+    function renderComparisonOptions() {
+      const query = document.getElementById('comparisonSearch').value.trim().toLocaleUpperCase('tr-TR');
+      const select = document.getElementById('comparisonSelect');
+      const filtered = comparisonOptions
+        .filter(option => option.label.toLocaleUpperCase('tr-TR').includes(query))
+        .slice(0, 100);
+      select.innerHTML = filtered
+        .map(option => `<option value="${safe(option.key)}">${safe(option.label)}</option>`)
+        .join('');
+    }
+
+    function renderSelectedComparisons() {
+      const container = document.getElementById('comparisonAssets');
+      container.innerHTML = comparisonAssets.map((asset, index) => `
+        <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
+          <span class="truncate">${safe(asset.label)}</span>
+          <button data-index="${index}" class="remove-comparison text-rose-400 hover:text-rose-300" aria-label="Grafikten çıkar">×</button>
+        </div>
+      `).join('') || '<span class="text-xs text-slate-600">Ek varlık seçilmedi.</span>';
+      document.querySelectorAll('.remove-comparison').forEach(button => button.addEventListener('click', () => {
+        comparisonAssets.splice(Number(button.dataset.index), 1);
+        renderSelectedComparisons();
+        renderChart();
+      }));
+    }
+
+    async function loadComparisonHistory(asset) {
+      if (comparisonHistoryCache.has(asset.key)) return comparisonHistoryCache.get(asset.key);
+      const path = asset.key.startsWith('stock:')
+        ? `data/history/${encodeURIComponent(asset.key.slice(6))}.json`
+        : `data/fund-history/${encodeURIComponent(asset.key.slice(5))}.json`;
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`${asset.label}: tarihçe alınamadı (HTTP ${response.status})`);
+      const json = await response.json();
+      const points = normalizeFundHistory(json.history || []);
+      if (points.length < 2) throw new Error(`${asset.label}: karşılaştırma için yeterli tarihçe yok`);
+      comparisonHistoryCache.set(asset.key, points);
+      return points;
+    }
+
+    async function loadCpiHistory() {
+      if (cpiHistory) return cpiHistory;
+      if (!cpiHistoryPromise) {
+        cpiHistoryPromise = (async () => {
+          const response = await fetch('data/tuik-cpi.json');
+          if (!response.ok) throw new Error(`TÜFE geçmişi alınamadı (HTTP ${response.status})`);
+          const json = await response.json();
+          if (!Array.isArray(json.history)) throw new Error('TÜFE geçmişi beklenen formatta değil');
+          return json.history;
+        })();
+      }
+      try {
+        cpiHistory = await cpiHistoryPromise;
+        return cpiHistory;
+      } catch (error) {
+        cpiHistoryPromise = null;
+        throw error;
+      }
     }
 
     function getFavorites() {
@@ -306,58 +406,92 @@
       return { label, history: normalizeFundHistory(historyValue || []) };
     }
 
-    function renderChart() {
+    async function renderChart() {
+      const version = ++chartRenderVersion;
       const selected = filterFundHistoryByDays(history, periodDays);
       const status = document.getElementById('historyStatus');
       const checked = [...document.querySelectorAll('fieldset input:checked')].map(input => input.value);
       if (!selected.length) {
         status.textContent = 'Seçilen dönem için fiyat geçmişi bulunamadı.';
         if (chart) chart.destroy();
+        chart = null;
         return;
       }
-      const series = [{ label: fund.code, history: selected }, ...checked.map(benchmarkSeries)];
-      const comparison = buildNormalizedComparisonSeries(series, Math.max(periodDays, 1));
-      const current = selected[selected.length - 1].close;
-      const first = selected[0].close;
-      const returnPercent = selected.length > 1 && first > 0 ? ((current / first) - 1) * 100 : null;
-      document.getElementById('rangeReturn').textContent = formatPercent(returnPercent);
-      document.getElementById('rangeReturn').className = `mt-1 font-num text-2xl font-black ${returnPercent === null ? 'text-slate-400' : returnPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      status.textContent = `${selected.length.toLocaleString('tr-TR')} fiyat noktası · ${selected[0].date} – ${selected[selected.length - 1].date} · başlangıçtan itibaren normalize getiri`;
-      if (!comparison.datasets.length) {
-        status.textContent += ' · Benchmark için ortak tarihçe bulunamadı.';
-      }
-      if (chart) chart.destroy();
-      chart = new Chart(document.getElementById('priceChart'), {
-        type: 'line',
-        data: {
-          labels: comparison.labels.length ? comparison.labels : selected.map(item => item.date),
-          datasets: comparison.datasets.map((dataset, index) => ({
-            ...dataset,
-            borderColor: colors[index % colors.length],
-            backgroundColor: colors[index % colors.length],
-            borderWidth: index === 0 ? 2.5 : 1.7,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            spanGaps: true,
-            tension: 0.15
-          }))
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
-            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatPercent(context.parsed.y)}` } }
-          },
-          scales: {
-            x: { ticks: { color: '#64748b', maxTicksLimit: 8, callback: value => {
-              const date = new Date(`${comparison.labels[Number(value)] || selected[Number(value)]?.date}T00:00:00Z`);
-              return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(date).replace(/\./g, '');
-            } }, grid: { color: 'rgba(51, 65, 85, .2)' } },
-            y: { ticks: { color: '#94a3b8', callback: value => `${value}%` }, grid: { color: 'rgba(51, 65, 85, .2)' } }
+      status.textContent = 'Karşılaştırma verileri yükleniyor...';
+      try {
+        const comparisons = await Promise.all(comparisonAssets.map(async asset => ({
+          label: asset.label,
+          history: await loadComparisonHistory(asset)
+        })));
+        const series = [
+          { label: fund.code, history: selected },
+          ...checked.filter(key => key !== 'CPI').map(benchmarkSeries),
+          ...comparisons
+        ];
+        if (checked.includes('CPI')) {
+          const inflationHistory = buildInflationComparisonHistory(
+            await loadCpiHistory(),
+            selected,
+            periodDays
+          );
+          if (inflationHistory.length < 2) {
+            throw new Error('Seçilen dönem için TÜFE karşılaştırması oluşturulamadı.');
           }
+          series.push({ label: 'Enflasyon (TÜFE)', history: inflationHistory });
         }
-      });
+        const comparison = buildNormalizedComparisonSeries(series, Math.max(periodDays, 1));
+        if (version !== chartRenderVersion) return;
+        const current = selected[selected.length - 1].close;
+        const first = selected[0].close;
+        const returnPercent = selected.length > 1 && first > 0 ? ((current / first) - 1) * 100 : null;
+        document.getElementById('rangeReturn').textContent = formatPercent(returnPercent);
+        document.getElementById('rangeReturn').className = `mt-1 font-num text-2xl font-black ${returnPercent === null ? 'text-slate-400' : returnPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        status.textContent = `${selected.length.toLocaleString('tr-TR')} fiyat noktası · ${selected[0].date} – ${selected[selected.length - 1].date} · başlangıçtan itibaren normalize getiri`;
+        if (!comparison.datasets.length) {
+          status.textContent += ' · Karşılaştırma için yeterli ortak tarihçe bulunamadı.';
+          if (chart) chart.destroy();
+          chart = null;
+          return;
+        }
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById('priceChart'), {
+          type: 'line',
+          data: {
+            labels: comparison.labels.length ? comparison.labels : selected.map(item => item.date),
+            datasets: comparison.datasets.map((dataset, index) => ({
+              ...dataset,
+              borderColor: colors[index % colors.length],
+              backgroundColor: colors[index % colors.length],
+              borderWidth: index === 0 ? 2.5 : 1.7,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              spanGaps: true,
+              tension: 0.15
+            }))
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+              tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatPercent(context.parsed.y)}` } }
+            },
+            scales: {
+              x: { ticks: { color: '#64748b', maxTicksLimit: 8, callback: value => {
+                const date = new Date(`${comparison.labels[Number(value)] || selected[Number(value)]?.date}T00:00:00Z`);
+                return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(date).replace(/\./g, '');
+              } }, grid: { color: 'rgba(51, 65, 85, .2)' } },
+              y: { ticks: { color: '#94a3b8', callback: value => `${value}%` }, grid: { color: 'rgba(51, 65, 85, .2)' } }
+            }
+          }
+        });
+      } catch (error) {
+        if (version === chartRenderVersion) {
+          status.textContent = error.message;
+          if (chart) chart.destroy();
+          chart = null;
+        }
+      }
     }
 
     function renderOptionalMetricCharts() {
@@ -402,6 +536,9 @@
       fund = data.funds?.[requestedFund]
         || Object.values(data.funds || {}).find(item => item.code === requestedFund);
       if (!fund) throw new Error(`Fon bulunamadı: ${requestedFund || 'fon kodu belirtilmemiş'}`);
+      comparisonOptions = buildComparisonOptions();
+      renderComparisonOptions();
+      renderSelectedComparisons();
       renderProfile();
 
       const historyResponse = await fetch(`data/fund-history/${encodeURIComponent(fund.id)}.json`);
@@ -440,6 +577,18 @@
     document.querySelectorAll('fieldset input').forEach(input => input.addEventListener('change', () => {
       if (history.length) renderChart();
     }));
+    document.getElementById('comparisonSearch').addEventListener('input', renderComparisonOptions);
+    document.getElementById('addComparisonAsset').addEventListener('click', () => {
+      const option = comparisonOptions.find(item => item.key === document.getElementById('comparisonSelect').value);
+      if (!option || comparisonAssets.some(item => item.key === option.key)) return;
+      if (comparisonAssets.length >= 3) {
+        document.getElementById('historyStatus').textContent = 'En fazla 3 ek varlık karşılaştırılabilir.';
+        return;
+      }
+      comparisonAssets.push(option);
+      renderSelectedComparisons();
+      renderChart();
+    });
     document.querySelectorAll('.detail-tab').forEach(link => link.addEventListener('click', () => {
       document.querySelectorAll('.detail-tab').forEach(tab => tab.removeAttribute('aria-current'));
       link.setAttribute('aria-current', 'page');
