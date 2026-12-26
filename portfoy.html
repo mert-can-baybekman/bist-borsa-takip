@@ -112,7 +112,7 @@
       <!-- Positions Count -->
       <div class="glass-card rounded-2xl p-5 relative overflow-hidden shadow-xl">
         <span class="text-[11px] font-sans font-semibold text-slate-400 block">Açık Pozisyon Sayısı</span>
-        <div id="positionsCount" class="text-2xl sm:text-3xl font-black font-num text-sky-400 mt-1">0 Hisse</div>
+        <div id="positionsCount" class="text-2xl sm:text-3xl font-black font-num text-sky-400 mt-1">0 Varlık</div>
         <div class="mt-2 text-xs text-slate-500 flex items-center justify-between border-t border-slate-800/80 pt-2">
           <span>En Yüksek Pay:</span>
           <span id="topHoldingSymbol" class="text-slate-300 font-bold">-</span>
@@ -127,15 +127,15 @@
       <!-- Positions Table (2 Cols) -->
       <div class="lg:col-span-2 glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold font-display text-white">Açık Hisse Pozisyonları</h2>
-          <span class="text-xs text-slate-500 font-mono">Canlı Fiyatlarla Güncellenir</span>
+          <h2 class="text-base font-bold font-display text-white">Açık Pozisyonlar</h2>
+          <span class="text-xs text-slate-500 font-mono">Hisse ve TEFAS fonları</span>
         </div>
 
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-left text-xs text-slate-300">
             <thead class="bg-[#0c121e] text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
-                <th class="py-3 px-3">Hisse</th>
+                <th class="py-3 px-3">Varlık</th>
                 <th class="py-3 px-3 text-right">Adet</th>
                 <th class="py-3 px-3 text-right">Ort. Maliyet</th>
                 <th class="py-3 px-3 text-right">Canlı Fiyat</th>
@@ -153,8 +153,8 @@
 
         <div id="emptyPortfolioNotice" class="hidden py-12 text-center text-slate-500 space-y-3 font-sans">
           <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 mx-auto flex items-center justify-center text-xl">💼</div>
-          <p class="text-sm font-bold text-slate-300">Henüz bir hisse pozisyonu eklemediniz.</p>
-          <p class="text-xs text-slate-500">"Yeni Pozisyon Ekle" butonuna basarak ilk hissenizi ekleyebilirsiniz.</p>
+          <p class="text-sm font-bold text-slate-300">Henüz portföy pozisyonu eklemediniz.</p>
+          <p class="text-xs text-slate-500">Yeni pozisyon ekleyerek hisse veya fon takibine başlayabilirsiniz.</p>
         </div>
       </div>
 
@@ -179,13 +179,13 @@
   <div id="addModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-[#0d1322] border border-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-bold font-display text-lg text-white">Portföye Hisse Ekle</h3>
+        <h3 class="font-bold font-display text-lg text-white">Portföye Varlık Ekle</h3>
         <button onclick="closeAddModal()" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
       <form id="positionForm" onsubmit="handleSavePosition(event)" class="space-y-4 text-xs font-sans">
         <div>
-          <label class="block text-slate-400 font-semibold mb-1">Hisse Sembolü (Örn: THYAO, GARAN)</label>
+          <label class="block text-slate-400 font-semibold mb-1">Hisse veya fon kodu</label>
           <select id="modalStockSelect" required class="w-full bg-[#080d16] border border-slate-800 rounded-xl px-3 py-2.5 text-white font-mono uppercase focus:border-sky-500 outline-none">
             <!-- Populated with stocks -->
           </select>
@@ -222,6 +222,7 @@
         return positions.filter(position =>
           position
           && typeof position.symbol === 'string'
+          && (position.type === undefined || position.type === 'stock' || position.type === 'fund')
           && Number.isFinite(Number(position.quantity))
           && Number(position.quantity) > 0
           && Number.isFinite(Number(position.cost))
@@ -325,13 +326,23 @@
         // Populate stock select
         const select = document.getElementById('modalStockSelect');
         const stocks = Object.keys(globalData.stocks || {}).sort();
-        select.innerHTML = stocks.map(s => `<option value="${s}">${s} - ${globalData.stocks[s].name || s}</option>`).join('');
+        const stockOptions = stocks.map(symbol =>
+          `<option value="stock:${symbol}">${symbol} - ${globalData.stocks[symbol].name || symbol} (Hisse)</option>`
+        );
+        const fundOptions = Object.keys(globalData.funds || {}).sort().map(id => {
+          const fund = globalData.funds[id];
+          return `<option value="fund:${id}">${fund.code} - ${fund.name || fund.code} (Fon)</option>`;
+        });
+        select.innerHTML = [...stockOptions, ...fundOptions].join('');
 
         // Check query param
         const urlParams = new URLSearchParams(window.location.search);
         const addSym = urlParams.get('add');
-        if (addSym) {
-          openAddModal(addSym.toUpperCase());
+        const addFund = urlParams.get('fon');
+        if (addFund) {
+          openAddModal(`fund:${addFund}`);
+        } else if (addSym) {
+          openAddModal(`stock:${addSym.toUpperCase()}`);
         }
 
         renderPortfolio();
@@ -361,7 +372,7 @@
         document.getElementById('totalProfitPercent').textContent = '0.00%';
         document.getElementById('dailyProfit').textContent = '₺0,00';
         document.getElementById('dailyProfitPercent').textContent = '0.00%';
-        document.getElementById('positionsCount').textContent = '0 Hisse';
+        document.getElementById('positionsCount').textContent = '0 Varlık';
         if (donutChartInstance) donutChartInstance.destroy();
         return;
       }
@@ -375,10 +386,17 @@
       ];
 
       const html = positions.map((p, idx) => {
-        const marketPrice = globalData?.stocks?.[p.symbol]?.price;
+        const type = p.type || 'stock';
+        const asset = type === 'fund' ? globalData?.funds?.[p.symbol] : globalData?.stocks?.[p.symbol];
+        const marketPrice = asset?.price;
         const priceAvailable = Number.isFinite(Number(marketPrice)) && Number(marketPrice) > 0;
         const currentPrice = priceAvailable ? Number(marketPrice) : Number(p.cost);
-        const changeDaily = globalData?.stocks?.[p.symbol]?.change || 0;
+        const fundDailyReturn = Number(asset?.dailyReturn);
+        const changeDaily = type === 'fund'
+          ? Number.isFinite(fundDailyReturn) && fundDailyReturn > -100
+            ? currentPrice - (currentPrice / (1 + (fundDailyReturn / 100)))
+            : 0
+          : Number(asset?.change) || 0;
 
         const posCost = p.quantity * p.cost;
         const posValue = p.quantity * currentPrice;
@@ -390,7 +408,7 @@
         totalVal += posValue;
         totalDailyChg += dailyProfitPos;
 
-        chartLabels.push(p.symbol);
+        chartLabels.push(type === 'fund' ? `${p.symbol} (Fon)` : p.symbol);
         chartValues.push(Number(posValue.toFixed(2)));
 
         const isPos = profit >= 0;
@@ -398,7 +416,7 @@
         return `
           <tr class="hover:bg-slate-850/60 transition-colors">
             <td class="py-3 px-3 font-bold text-white font-display">
-              <a href="hisse.html?sembol=${p.symbol}" class="hover:text-sky-400">${p.symbol}</a>
+              <a href="${type === 'fund' ? `fon-detay.html?fon=${encodeURIComponent(p.symbol)}` : `hisse.html?sembol=${encodeURIComponent(p.symbol)}`}" class="hover:text-sky-400">${p.symbol}${type === 'fund' ? ' · Fon' : ''}</a>
             </td>
             <td class="py-3 px-3 text-right text-slate-300">${formatNumber(p.quantity)}</td>
             <td class="py-3 px-3 text-right text-slate-300">₺${formatNumber(p.cost)}</td>
@@ -444,7 +462,7 @@
       dailyPctEl.textContent = `${dailyProfitPct >= 0 ? '+' : ''}${dailyProfitPct.toFixed(2)}%`;
       dailyPctEl.className = `font-bold ${dailyProfitPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-      document.getElementById('positionsCount').textContent = `${positions.length} Hisse`;
+      document.getElementById('positionsCount').textContent = `${positions.length} Varlık`;
 
       // Render Donut Chart
       renderAllocationChart(chartLabels, chartValues, chartColors, totalVal);
@@ -493,11 +511,13 @@
       }).join('');
     }
 
-    function openAddModal(prefillSymbol) {
+    function openAddModal(prefillAsset) {
       document.getElementById('addModal').classList.remove('hidden');
-      if (prefillSymbol) {
-        document.getElementById('modalStockSelect').value = prefillSymbol;
-        const currentPrice = globalData?.stocks?.[prefillSymbol]?.price;
+      if (prefillAsset) {
+        const [type, symbol] = prefillAsset.includes(':') ? prefillAsset.split(':', 2) : ['stock', prefillAsset];
+        document.getElementById('modalStockSelect').value = `${type}:${symbol}`;
+        const asset = type === 'fund' ? globalData?.funds?.[symbol] : globalData?.stocks?.[symbol];
+        const currentPrice = asset?.price;
         if (currentPrice) document.getElementById('modalCost').value = currentPrice;
       }
     }
@@ -508,14 +528,17 @@
 
     function handleSavePosition(e) {
       e.preventDefault();
-      const sym = document.getElementById('modalStockSelect').value;
+      const selectedAsset = document.getElementById('modalStockSelect').value;
+      const separatorIndex = selectedAsset.indexOf(':');
+      const type = separatorIndex >= 0 ? selectedAsset.slice(0, separatorIndex) : 'stock';
+      const sym = separatorIndex >= 0 ? selectedAsset.slice(separatorIndex + 1) : selectedAsset;
       const qty = Number(document.getElementById('modalQuantity').value);
       const cost = Number(document.getElementById('modalCost').value);
 
-      if (!sym || qty <= 0 || cost <= 0) return;
+      if (!sym || !['stock', 'fund'].includes(type) || qty <= 0 || cost <= 0) return;
 
       const positions = getPositions();
-      const existing = positions.find(p => p.symbol === sym);
+      const existing = positions.find(p => p.symbol === sym && (p.type || 'stock') === type);
       if (existing) {
         // Weighted average cost
         const totalCost = (existing.quantity * existing.cost) + (qty * cost);
@@ -523,7 +546,7 @@
         existing.quantity = totalQty;
         existing.cost = Number((totalCost / totalQty).toFixed(2));
       } else {
-        positions.push({ symbol: sym, quantity: qty, cost: cost });
+        positions.push({ type, symbol: sym, quantity: qty, cost: cost });
       }
 
       if (!savePositions(positions)) return;

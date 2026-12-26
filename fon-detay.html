@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b12">
+  <title>Fon Detayı | BIST Terminal</title>
+  <meta name="description" content="TEFAS fon fiyatı, geçmiş performansı, risk verileri ve benzer fonları inceleyin.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Inter, sans-serif; background: #070b12; color: #f1f5f9; }
+    .font-num { font-family: "JetBrains Mono", monospace; }
+    .detail-tab[aria-current="page"] { color: #38bdf8; border-color: #38bdf8; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-7xl mx-auto px-4 py-5 sm:px-7 sm:py-8 space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <a href="index.html" class="text-sm text-slate-400 hover:text-white">← Fon kütüphanesine dön</a>
+      <nav class="flex gap-2 text-xs">
+        <a href="fon-siralama.html?liste=yillik" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Fon sıralamaları</a>
+        <a href="portfoy.html" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Portföyüm</a>
+      </nav>
+    </header>
+
+    <section id="profileHeader" class="grid gap-5 lg:grid-cols-[1fr_auto] items-start">
+      <div>
+        <p class="text-xs text-slate-500"><a href="index.html" class="hover:text-white">Fonlar</a> <span aria-hidden="true">›</span> <span id="fundCategory">Yükleniyor</span></p>
+        <div class="mt-4 flex flex-wrap items-start gap-3">
+          <span id="fundCode" class="rounded-2xl bg-sky-500/10 px-4 py-3 text-xl font-black text-sky-300">---</span>
+          <div class="min-w-0 flex-1">
+            <h1 id="fundName" class="text-2xl sm:text-3xl font-black leading-tight">Fon verileri yükleniyor...</h1>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <span id="fundCompany" class="rounded-full border border-slate-700 px-3 py-1.5 text-slate-300">--</span>
+              <span id="fundType" class="rounded-full border border-slate-700 px-3 py-1.5 text-slate-300">TEFAS</span>
+              <span id="fundUpdated" class="rounded-full border border-slate-700 px-3 py-1.5 text-slate-400">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lg:text-right">
+        <div id="fundPrice" class="font-num text-3xl sm:text-4xl font-black">--</div>
+        <div id="fundDaily" class="mt-1 text-sm font-bold">--</div>
+        <div class="mt-1 text-xs text-slate-500">Günlük değişim</div>
+      </div>
+    </section>
+
+    <nav class="flex overflow-x-auto border-b border-slate-800 gap-5 text-sm" aria-label="Fon detay bölümleri">
+      <a class="detail-tab whitespace-nowrap border-b-2 border-transparent py-3 text-slate-400 hover:text-white" href="#ozet">Özet</a>
+      <a class="detail-tab whitespace-nowrap border-b-2 border-transparent py-3 text-slate-400 hover:text-white" href="#portfoy-dagilimi">Portföy dağılımı</a>
+      <a class="detail-tab whitespace-nowrap border-b-2 border-transparent py-3 text-slate-400 hover:text-white" href="#getiri">Getiri</a>
+      <a class="detail-tab whitespace-nowrap border-b-2 border-transparent py-3 text-slate-400 hover:text-white" href="#benzer-fonlar">Benzer fonlar</a>
+      <a class="detail-tab whitespace-nowrap border-b-2 border-transparent py-3 text-slate-400 hover:text-white" href="#fon-bilgileri">Fon bilgileri</a>
+    </nav>
+
+    <div class="flex flex-wrap gap-2">
+      <button id="favoriteButton" class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-200 hover:border-amber-400">☆ Takip listesine ekle</button>
+      <a id="portfolioButton" href="portfoy.html" class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-200 hover:border-emerald-400">＋ Portföye ekle</a>
+      <a id="compareButton" href="karsilastirma.html" class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-200 hover:border-sky-400">Karşılaştır</a>
+      <a id="tefasButton" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-400 hover:text-white">TEFAS resmi sayfası ↗</a>
+    </div>
+
+    <section id="ozet" class="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+      <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-4 sm:p-6 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Geçmiş birim pay değeri</h2>
+            <p id="rangeReturn" class="mt-1 font-num text-2xl font-black text-sky-300">--</p>
+          </div>
+          <div class="flex flex-wrap gap-1 rounded-xl bg-slate-950 p-1">
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="7">1H</button>
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="30">1A</button>
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="90">3A</button>
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="180">6A</button>
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="365">1Y</button>
+            <button class="period-button rounded-lg px-3 py-2 text-xs" data-days="3650">Tümü</button>
+          </div>
+        </div>
+        <p id="historyStatus" class="text-xs text-slate-500" aria-live="polite">Fon fiyat geçmişi yükleniyor...</p>
+        <div class="h-[300px] sm:h-[390px]"><canvas id="priceChart" aria-label="Fon fiyat performans grafiği"></canvas></div>
+        <fieldset class="flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-800 pt-3">
+          <legend class="sr-only">Grafik karşılaştırmaları</legend>
+          <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="XU100"> BIST 100</label>
+          <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="ALTIN"> Gram altın</label>
+          <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" value="USDTRY"> USD/TRY</label>
+        </fieldset>
+      </article>
+
+      <aside class="space-y-4">
+        <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+          <h2 class="text-lg font-bold">Fon özeti</h2>
+          <dl class="mt-4 divide-y divide-slate-800 text-sm">
+            <div class="flex justify-between gap-4 py-3"><dt class="text-slate-400">Portföy büyüklüğü</dt><dd id="fundSize" class="font-num font-bold text-right">--</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-slate-400">Kategori sırası</dt><dd id="fundRank" class="font-num font-bold text-right">--</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-slate-400">TEFAS pazar payı</dt><dd id="fundMarketShare" class="font-num font-bold text-right">--</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-slate-400">Yatırımcı sayısı</dt><dd id="fundInvestors" class="font-num font-bold text-right">--</dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-slate-400">Risk değeri</dt><dd id="fundRisk" class="font-num font-bold text-right">--</dd></div>
+          </dl>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+          <h2 class="text-lg font-bold">Dönemsel getiri</h2>
+          <dl id="returnsList" class="mt-3 divide-y divide-slate-800 text-sm"></dl>
+        </article>
+      </aside>
+    </section>
+
+    <section class="grid gap-5 lg:grid-cols-2">
+      <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+        <h2 class="text-lg font-bold">Yatırımcı sayısı</h2>
+        <div id="investorStatus" class="mt-3 text-sm text-slate-400">Fon geçmişinde yatırımcı serisi bulunmuyorsa grafik gösterilmez.</div>
+        <div id="investorChartWrap" class="hidden mt-4 h-64"><canvas id="investorChart"></canvas></div>
+      </article>
+      <article class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5">
+        <h2 class="text-lg font-bold">Günlük net para akışı</h2>
+        <div id="cashFlowStatus" class="mt-3 text-sm text-slate-400">Fon geçmişinde para akışı serisi bulunmuyorsa grafik gösterilmez.</div>
+        <div id="cashFlowChartWrap" class="hidden mt-4 h-64"><canvas id="cashFlowChart"></canvas></div>
+      </article>
+    </section>
+
+    <section id="getiri" class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5 sm:p-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><h2 class="text-xl font-bold">Getiri analizi</h2><p class="mt-1 text-sm text-slate-400">Aynı dönemin fiyat değişimleri; geçmiş performans gelecek getiriyi göstermez.</p></div>
+        <a id="fullCompareLink" href="karsilastirma.html" class="rounded-xl border border-slate-700 px-3 py-2 text-sm text-sky-300 hover:bg-slate-900">Varlık karşılaştırma aracını aç →</a>
+      </div>
+      <div id="performanceSummary" class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <section id="portfoy-dagilimi" class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-xl font-bold">Fon portföy dağılımı</h2><p class="mt-1 text-sm text-slate-400">Varlık ve pozisyon ağırlıkları resmi portföy bildirimine bağlıdır.</p></div>
+        <a id="kapButton" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:text-white">KAP bildirimlerine git ↗</a>
+      </div>
+      <div id="holdingsContent" class="mt-5 rounded-xl border border-dashed border-slate-700 p-5 text-sm text-slate-400">
+        Bu fon için portföy varlık dağılımı statik veri setinde bulunmuyor. Gerçek pozisyon verisi eklenene kadar bu alanda tahmini dağılım gösterilmeyecek.
+      </div>
+    </section>
+
+    <section id="benzer-fonlar" class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5 sm:p-6">
+      <h2 class="text-xl font-bold">Benzer fonlar</h2>
+      <p class="mt-1 text-sm text-slate-400">Aynı kategorideki fonlar; getiriye göre sıralanmıştır.</p>
+      <div id="similarFunds" class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+    </section>
+
+    <section id="fon-bilgileri" class="rounded-2xl border border-slate-800 bg-[#0d1322] p-5 sm:p-6">
+      <h2 class="text-xl font-bold">Fon bilgileri ve sık sorulanlar</h2>
+      <dl class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
+        <div class="rounded-xl bg-slate-950 p-4"><dt class="text-slate-500">Fon kodu / ISIN</dt><dd id="fundIsin" class="mt-1 font-semibold">--</dd></div>
+        <div class="rounded-xl bg-slate-950 p-4"><dt class="text-slate-500">Kurucu</dt><dd id="fundCompanyDetail" class="mt-1 font-semibold">--</dd></div>
+        <div class="rounded-xl bg-slate-950 p-4"><dt class="text-slate-500">Kategori ve tür</dt><dd id="fundCategoryDetail" class="mt-1 font-semibold">--</dd></div>
+        <div class="rounded-xl bg-slate-950 p-4"><dt class="text-slate-500">Alım / satım valörü</dt><dd id="fundValuation" class="mt-1 font-semibold">--</dd></div>
+      </dl>
+      <div id="faqList" class="mt-5 divide-y divide-slate-800"></div>
+    </section>
+
+    <footer class="border-t border-slate-800 pt-4 text-xs leading-relaxed text-slate-500">
+      Fiyat ve fon künyesi mevcut statik TEFAS verilerinden gösterilir. Portföy dağılımı ve bazı tarihsel metrikler veri kaynağında yoksa gösterilmez. Bu sayfa yatırım tavsiyesi değildir.
+    </footer>
+    <p id="pageError" class="hidden rounded-xl border border-rose-900 bg-rose-950/30 p-4 text-sm text-rose-300" role="alert"></p>
+  </main>
+
+  <script type="module">
+    import { filterFundHistoryByDays, normalizeFundHistory, buildNormalizedComparisonSeries } from './src/financial-analysis.js';
+
+    const FAVORITES_KEY = 'bist_terminal_favorites_v1';
+    const params = new URLSearchParams(location.search);
+    const requestedFund = params.get('fon') || params.get('code') || '';
+    const colors = ['#38bdf8', '#f59e0b', '#a78bfa', '#34d399'];
+    let data;
+    let fund;
+    let history = [];
+    let periodDays = 30;
+    let chart;
+    const extraCharts = [];
+
+    function safe(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function number(value) {
+      return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+        ? Number(value)
+        : null;
+    }
+
+    function formatPercent(value) {
+      const parsed = number(value);
+      return parsed === null ? 'Veri yok' : `${parsed > 0 ? '+' : ''}%${parsed.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatSize(value) {
+      const parsed = number(value);
+      if (parsed === null) return 'Veri yok';
+      if (parsed >= 1e9) return `${(parsed / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Mr ₺`;
+      if (parsed >= 1e6) return `${(parsed / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} Mn ₺`;
+      return `${parsed.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺`;
+    }
+
+    function latestReturn(series, days) {
+      const selected = filterFundHistoryByDays(series, days);
+      if (selected.length < 2 || selected[0].close <= 0) return null;
+      return ((selected[selected.length - 1].close / selected[0].close) - 1) * 100;
+    }
+
+    function isQualifiedFund(item) {
+      return ['GYF', 'GSYF'].includes(item.tefasFundType)
+        || /SERBEST/i.test(`${item.category || ''} ${item.name || ''}`);
+    }
+
+    function getFavorites() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function updateFavoriteButton() {
+      const button = document.getElementById('favoriteButton');
+      const active = getFavorites().includes(`FUND:${fund.id}`);
+      button.textContent = active ? '★ Takip listesinden çıkar' : '☆ Takip listesine ekle';
+      button.className = `rounded-xl border px-4 py-2.5 text-sm font-bold ${active ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-slate-200 hover:border-amber-400'}`;
+    }
+
+    function renderProfile() {
+      const allFunds = Object.values(data.funds || {});
+      const categoryFunds = allFunds.filter(item => item.category === fund.category);
+      const categoryIndex = [...categoryFunds]
+        .sort((a, b) => (number(b.totalValue) ?? -1) - (number(a.totalValue) ?? -1))
+        .findIndex(item => item.id === fund.id);
+      const totalPortfolioSize = allFunds.reduce((sum, item) => sum + (number(item.totalValue) || 0), 0);
+
+      document.title = `${fund.code} | Fon Detayı`;
+      document.getElementById('fundCode').textContent = fund.code;
+      document.getElementById('fundName').textContent = fund.name || fund.code;
+      document.getElementById('fundCategory').textContent = fund.category || 'Fon';
+      document.getElementById('fundCompany').textContent = fund.company || 'Kurucu bilgisi yok';
+      document.getElementById('fundType').textContent = fund.fundTypeLabel || fund.tefasFundType || 'TEFAS';
+      document.getElementById('fundUpdated').textContent = fund.updatedDate ? `Veri: ${fund.updatedDate}` : 'Güncelleme tarihi yok';
+      document.getElementById('fundPrice').textContent = number(fund.price) === null ? 'Veri yok' : `₺${Number(fund.price).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 6 })}`;
+      const daily = number(fund.dailyReturn);
+      const dailyElement = document.getElementById('fundDaily');
+      dailyElement.textContent = formatPercent(daily);
+      dailyElement.className = `mt-1 text-sm font-bold ${daily === null ? 'text-slate-400' : daily >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('fundSize').textContent = formatSize(fund.totalValue);
+      document.getElementById('fundRank').textContent = categoryIndex >= 0 ? `${categoryIndex + 1} / ${categoryFunds.length}` : 'Veri yok';
+      const marketShare = number(fund.totalValue) !== null && totalPortfolioSize > 0
+        ? (Number(fund.totalValue) / totalPortfolioSize) * 100
+        : null;
+      document.getElementById('fundMarketShare').textContent = marketShare === null ? 'Veri yok' : `%${marketShare.toLocaleString('tr-TR', { maximumFractionDigits: 4 })}`;
+      const investorCount = number(fund.investorCount);
+      document.getElementById('fundInvestors').textContent = investorCount === null ? 'Veri yok' : investorCount.toLocaleString('tr-TR');
+      document.getElementById('fundRisk').textContent = number(fund.riskLevel) === null ? 'Veri yok' : `${fund.riskLevel} / 7`;
+      document.getElementById('fundIsin').textContent = `${fund.code}${fund.isin ? ` / ${fund.isin}` : ' / ISIN verisi yok'}`;
+      document.getElementById('fundCompanyDetail').textContent = fund.company || 'Veri yok';
+      document.getElementById('fundCategoryDetail').textContent = `${fund.category || 'Veri yok'} / ${fund.fundTypeLabel || fund.tefasFundType || 'Veri yok'}`;
+      const buy = number(fund.buyValuation);
+      const sell = number(fund.sellValuation);
+      document.getElementById('fundValuation').textContent = buy === null && sell === null ? 'Veri yok' : `Alım T+${buy ?? '-'} / Satım T+${sell ?? '-'}`;
+      document.getElementById('tefasButton').href = `https://www.tefas.gov.tr/FonAnaliz.aspx?FonKod=${encodeURIComponent(fund.code)}`;
+      document.getElementById('kapButton').href = fund.kapUrl || 'https://www.kap.org.tr/tr/';
+      document.getElementById('portfolioButton').href = `portfoy.html?fon=${encodeURIComponent(fund.id)}`;
+      document.getElementById('compareButton').href = `karsilastirma.html?fon=${encodeURIComponent(fund.id)}`;
+      document.getElementById('fullCompareLink').href = `karsilastirma.html?fon=${encodeURIComponent(fund.id)}`;
+
+      const returnFields = [
+        ['Günlük', fund.dailyReturn], ['Haftalık', fund.weeklyReturn],
+        ['Aylık', fund.monthlyReturn], ['3 aylık', fund.threeMonthReturn], ['Yıllık', fund.yearlyReturn]
+      ];
+      document.getElementById('returnsList').innerHTML = returnFields.map(([label, value]) => {
+        const parsed = number(value);
+        const color = parsed === null ? 'text-slate-500' : parsed >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `<div class="flex justify-between gap-3 py-2.5"><dt class="text-slate-400">${label}</dt><dd class="font-num font-semibold ${color}">${formatPercent(parsed)}</dd></div>`;
+      }).join('');
+
+      const peers = allFunds
+        .filter(item => item.id !== fund.id && item.category === fund.category && !isQualifiedFund(item))
+        .sort((a, b) => (number(b.yearlyReturn) ?? -Infinity) - (number(a.yearlyReturn) ?? -Infinity))
+        .slice(0, 8);
+      document.getElementById('similarFunds').innerHTML = peers.length ? peers.map(item => {
+        const value = formatPercent(item.yearlyReturn);
+        const parsed = number(item.yearlyReturn);
+        return `<a href="fon-detay.html?fon=${encodeURIComponent(item.id)}" class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 hover:border-sky-500/50"><div class="flex items-center justify-between gap-2"><strong>${safe(item.code)}</strong><span class="font-num text-sm ${parsed === null ? 'text-slate-500' : parsed >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${safe(value)}</span></div><p class="mt-2 text-xs text-slate-400 line-clamp-2">${safe(item.name)}</p><p class="mt-2 text-[10px] text-slate-600">1 yıllık getiri · aynı kategoride</p></a>`;
+      }).join('') : '<p class="text-sm text-slate-500">Bu kategoride benzer fon verisi bulunamadı.</p>';
+
+      const faq = [
+        [`${fund.code} fonu hangi kategoride?`, `${fund.category || 'Kategori bilgisi'} kategorisinde listelenir.`],
+        [`${fund.code} fonunun risk seviyesi nedir?`, number(fund.riskLevel) === null ? 'Risk seviyesi verisi bulunmuyor.' : `Fonun açıklanan risk değeri ${fund.riskLevel} / 7.`],
+        [`${fund.code} fonunun getirisi nasıl hesaplanıyor?`, `Dönem getirileri, bu sayfada gösterilen TEFAS birim pay değerlerinden hesaplanır. Son güncelleme: ${fund.updatedDate || 'belirtilmemiş'}.`]
+      ];
+      document.getElementById('faqList').innerHTML = faq.map(([question, answer]) => `<details class="py-4"><summary class="cursor-pointer font-semibold">${safe(question)}</summary><p class="mt-2 text-sm text-slate-400">${safe(answer)}</p></details>`).join('');
+      updateFavoriteButton();
+    }
+
+    function benchmarkSeries(key) {
+      const historyValue = key === 'XU100'
+        ? data.indices?.XU100?.history
+        : key === 'ALTIN'
+          ? data.indices?.ALTIN?.history
+          : data.currencies?.USDTRY?.history;
+      const label = key === 'XU100' ? 'BIST 100' : key === 'ALTIN' ? 'Gram altın' : 'USD/TRY';
+      return { label, history: normalizeFundHistory(historyValue || []) };
+    }
+
+    function renderChart() {
+      const selected = filterFundHistoryByDays(history, periodDays);
+      const status = document.getElementById('historyStatus');
+      const checked = [...document.querySelectorAll('fieldset input:checked')].map(input => input.value);
+      if (!selected.length) {
+        status.textContent = 'Seçilen dönem için fiyat geçmişi bulunamadı.';
+        if (chart) chart.destroy();
+        return;
+      }
+      const series = [{ label: fund.code, history: selected }, ...checked.map(benchmarkSeries)];
+      const comparison = buildNormalizedComparisonSeries(series, Math.max(periodDays, 1));
+      const current = selected[selected.length - 1].close;
+      const first = selected[0].close;
+      const returnPercent = selected.length > 1 && first > 0 ? ((current / first) - 1) * 100 : null;
+      document.getElementById('rangeReturn').textContent = formatPercent(returnPercent);
+      document.getElementById('rangeReturn').className = `mt-1 font-num text-2xl font-black ${returnPercent === null ? 'text-slate-400' : returnPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      status.textContent = `${selected.length.toLocaleString('tr-TR')} fiyat noktası · ${selected[0].date} – ${selected[selected.length - 1].date} · başlangıçtan itibaren normalize getiri`;
+      if (!comparison.datasets.length) {
+        status.textContent += ' · Benchmark için ortak tarihçe bulunamadı.';
+      }
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('priceChart'), {
+        type: 'line',
+        data: {
+          labels: comparison.labels.length ? comparison.labels : selected.map(item => item.date),
+          datasets: comparison.datasets.map((dataset, index) => ({
+            ...dataset,
+            borderColor: colors[index % colors.length],
+            backgroundColor: colors[index % colors.length],
+            borderWidth: index === 0 ? 2.5 : 1.7,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            spanGaps: true,
+            tension: 0.15
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatPercent(context.parsed.y)}` } }
+          },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 8, callback: value => {
+              const date = new Date(`${comparison.labels[Number(value)] || selected[Number(value)]?.date}T00:00:00Z`);
+              return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(date).replace(/\./g, '');
+            } }, grid: { color: 'rgba(51, 65, 85, .2)' } },
+            y: { ticks: { color: '#94a3b8', callback: value => `${value}%` }, grid: { color: 'rgba(51, 65, 85, .2)' } }
+          }
+        }
+      });
+    }
+
+    function renderOptionalMetricCharts() {
+      const allHistory = history;
+      const metrics = [
+        { key: 'investorCount', status: 'investorStatus', wrap: 'investorChartWrap', canvas: 'investorChart', label: 'Yatırımcı sayısı', color: '#38bdf8' },
+        { key: 'cashFlow', status: 'cashFlowStatus', wrap: 'cashFlowChartWrap', canvas: 'cashFlowChart', label: 'Net para akışı (₺)', color: '#a78bfa' }
+      ];
+      for (const metric of metrics) {
+        const points = allHistory.filter(item => number(item[metric.key]) !== null);
+        const status = document.getElementById(metric.status);
+        if (points.length < 2) {
+          status.textContent = `Bu veri setinde ${metric.label.toLocaleLowerCase('tr-TR')} için yeterli tarihsel gözlem bulunmuyor. Grafik uydurma veya tahmini değerlerle doldurulmaz.`;
+          continue;
+        }
+        document.getElementById(metric.wrap).classList.remove('hidden');
+        status.classList.add('hidden');
+        extraCharts.push(new Chart(document.getElementById(metric.canvas), {
+          type: 'line',
+          data: { labels: points.map(item => item.date), datasets: [{
+            label: metric.label, data: points.map(item => item[metric.key]), borderColor: metric.color,
+            backgroundColor: `${metric.color}22`, fill: true, pointRadius: 0, tension: 0.15
+          }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#64748b', maxTicksLimit: 6 } }, y: { ticks: { color: '#94a3b8' } } } }
+        }));
+      }
+    }
+
+    function renderPerformanceSummary() {
+      const spans = [['1 ay', 30], ['3 ay', 90], ['6 ay', 180], ['1 yıl', 365]];
+      const entries = spans.map(([label, days]) => {
+        const result = latestReturn(history, days);
+        return `<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4"><p class="text-xs text-slate-500">${label} fiyat değişimi</p><p class="mt-2 font-num text-xl font-bold ${result === null ? 'text-slate-500' : result >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${safe(formatPercent(result))}</p></div>`;
+      });
+      document.getElementById('performanceSummary').innerHTML = entries.join('');
+    }
+
+    async function init() {
+      const response = await fetch('data.json');
+      if (!response.ok) throw new Error(`Fon kataloğu yüklenemedi (HTTP ${response.status})`);
+      data = await response.json();
+      fund = data.funds?.[requestedFund]
+        || Object.values(data.funds || {}).find(item => item.code === requestedFund);
+      if (!fund) throw new Error(`Fon bulunamadı: ${requestedFund || 'fon kodu belirtilmemiş'}`);
+      renderProfile();
+
+      const historyResponse = await fetch(`data/fund-history/${encodeURIComponent(fund.id)}.json`);
+      if (!historyResponse.ok) throw new Error(`Fon fiyat geçmişi yüklenemedi (HTTP ${historyResponse.status})`);
+      const payload = await historyResponse.json();
+      history = normalizeFundHistory(payload.history || []);
+      if (history.length < 1) throw new Error('Bu fon için görüntülenecek fiyat geçmişi yok.');
+      renderChart();
+      renderPerformanceSummary();
+      renderOptionalMetricCharts();
+    }
+
+    document.getElementById('favoriteButton').addEventListener('click', () => {
+      if (!fund) return;
+      const key = `FUND:${fund.id}`;
+      const values = getFavorites();
+      const next = values.includes(key) ? values.filter(value => value !== key) : [...values, key];
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+        updateFavoriteButton();
+      } catch (error) {
+        document.getElementById('pageError').textContent = `Takip listesi kaydedilemedi: ${error.message}`;
+        document.getElementById('pageError').classList.remove('hidden');
+      }
+    });
+
+    document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
+      periodDays = Number(button.dataset.days);
+      document.querySelectorAll('.period-button').forEach(item => {
+        const active = item === button;
+        item.className = `period-button rounded-lg px-3 py-2 text-xs ${active ? 'bg-sky-600 font-bold text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+      if (history.length) renderChart();
+    }));
+    document.querySelector('.period-button[data-days="30"]').className = 'period-button rounded-lg px-3 py-2 text-xs bg-sky-600 font-bold text-white';
+    document.querySelectorAll('fieldset input').forEach(input => input.addEventListener('change', () => {
+      if (history.length) renderChart();
+    }));
+    document.querySelectorAll('.detail-tab').forEach(link => link.addEventListener('click', () => {
+      document.querySelectorAll('.detail-tab').forEach(tab => tab.removeAttribute('aria-current'));
+      link.setAttribute('aria-current', 'page');
+    }));
+
+    init().catch(error => {
+      const element = document.getElementById('pageError');
+      element.textContent = error.message;
+      element.classList.remove('hidden');
+      document.getElementById('fundName').textContent = 'Fon detayı yüklenemedi';
+      document.getElementById('historyStatus').textContent = 'Veri dosyaları kontrol edilemedi.';
+    });
+  </script>
+</body>
+</html>

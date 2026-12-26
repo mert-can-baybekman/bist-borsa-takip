@@ -73,6 +73,7 @@
     let selected = [];
     let periodDays = 30;
     let chart;
+    const requestedFund = new URLSearchParams(window.location.search).get('fon');
     const historyCache = new Map();
     const palette = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb7185', '#2dd4bf'];
 
@@ -223,6 +224,12 @@
       marketData = await response.json();
       options.push(...buildOptions());
       renderOptions();
+      if (requestedFund) {
+        const fundId = marketData.funds?.[requestedFund]?.id
+          || Object.values(marketData.funds || {}).find(fund => fund.code === requestedFund)?.id;
+        const option = options.find(item => item.key === `fund:${fundId}`);
+        if (option) selected.push(option);
+      }
       renderSelected();
       document.getElementById('assetSearch').addEventListener('input', renderOptions);
       document.getElementById('addAsset').addEventListener('click', () => {
@@ -237,6 +244,7 @@
         renderChart();
       });
       document.querySelectorAll('fieldset input').forEach(input => input.addEventListener('change', renderChart));
+      if (selected.length) renderChart();
       document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
         periodDays = Number(button.dataset.days);
         document.querySelectorAll('.period-button').forEach(item => {

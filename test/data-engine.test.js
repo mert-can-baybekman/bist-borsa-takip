@@ -60,6 +60,8 @@ test('GitHub Pages artifact includes the fund history module used by the modal',
   assert.match(workflow, /cp src\/fund-history\.js src\/financial-analysis\.js _site\/src\//);
   assert.match(workflow, /test -s _site\/src\/financial-analysis\.js/);
   assert.match(workflow, /karsilastirma\.html/);
+  assert.match(workflow, /fon-detay\.html/);
+  assert.ok(fs.existsSync('fon-detay.html'), 'Fund detail page must exist');
 });
 
 test('data.json exists and adheres to the production schema', () => {

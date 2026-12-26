@@ -946,6 +946,9 @@
 
       <!-- Action links to TEFAS official and KAP -->
       <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+        <a id="fundModalDetailLink" href="fon-detay.html" class="px-3.5 py-2 rounded-xl bg-sky-600/15 hover:bg-sky-600/25 text-sky-300 text-xs font-bold transition-all flex items-center gap-1.5 border border-sky-500/30">
+          <span>Fon detay sayfası</span>
+        </a>
         <a id="fundModalKapLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700">
           <span>KAP Bildirimleri</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -1847,6 +1850,8 @@
       if (riskRateInput) riskRateInput.value = String(currentRiskFreeRate);
 
       document.getElementById('fundModalCode').textContent = fund.code;
+      const detailLink = document.getElementById('fundModalDetailLink');
+      if (detailLink) detailLink.href = `fon-detay.html?fon=${encodeURIComponent(fund.id)}`;
       document.getElementById('fundModalCategory').textContent = fund.category;
       document.getElementById('fundModalRisk').textContent = fund.riskLevel !== null
         && fund.riskLevel !== undefined && fund.riskLevel !== ''
