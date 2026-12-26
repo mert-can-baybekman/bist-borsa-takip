@@ -69,6 +69,8 @@ test('mixed ISO and Turkish fund dates retain the full selected calendar range',
 test('GitHub Pages artifact includes the fund analysis pages and modules', () => {
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf-8');
   assert.match(workflow, /src\/fund-themes\.js src\/fund-theme-history\.js src\/model-portfolios\.js _site\/src\//);
+  assert.match(workflow, /python scripts\/update_tuik_cpi\.py/);
+  assert.match(workflow, /git add data\/tuik-cpi\.json/);
   assert.match(workflow, /test -s _site\/src\/fund-theme-history\.js/);
   assert.match(workflow, /test -s _site\/src\/financial-analysis\.js/);
   assert.match(workflow, /karsilastirma\.html/);
@@ -147,7 +149,13 @@ test('data.json exists and adheres to the production schema', () => {
     assert.ok(fund.category, `${fCode} category must be defined`);
   }
 
-  const removedFunds = ['PTO', 'THF', 'TP2'];
+  const pto = data.funds.PTO;
+  assert.ok(pto, 'PTO must exist in the static fund catalog');
+  assert.equal(pto.isin, 'TRYA1PY00537');
+  assert.equal(pto.category, 'Hisse Senedi');
+  assert.equal(data.fundStats.totalFundsCount, Object.keys(data.funds).length);
+
+  const removedFunds = ['THF', 'TP2'];
   for (const code of removedFunds) {
     const yatFund = Object.values(data.funds).find(fund => fund.code === code && fund.tefasFundType === 'YAT');
     assert.equal(yatFund, undefined, `${code} must be removed from the investment-fund catalog`);
@@ -176,4 +184,32 @@ test('data.json exists and adheres to the production schema', () => {
   assert.ok(fundHistory.history.every(item =>
     typeof item.date === 'string' && typeof item.close === 'number' && item.close > 0
   ), 'Fund history points must contain a date and a positive price');
+});
+
+test('PTO TEFAS history is retained so the next refresh can catch up its recent prices', () => {
+  const ptoHistoryPath = path.join(process.cwd(), 'data', 'fund-history', 'PTO.json');
+  assert.ok(fs.existsSync(ptoHistoryPath), 'PTO history is required for incremental TEFAS catch-up');
+  const ptoHistory = JSON.parse(fs.readFileSync(ptoHistoryPath, 'utf-8'));
+
+  assert.equal(ptoHistory.source, 'TEFAS');
+  assert.ok(Array.isArray(ptoHistory.history) && ptoHistory.history.length > 200);
+  assert.ok(ptoHistory.history.every(item =>
+    typeof item.date === 'string' && typeof item.close === 'number' && item.close > 0
+  ));
+});
+
+test('local CPI dataset contains ordered monthly TUIK observations for the comparison chart', () => {
+  const cpiPath = path.join(process.cwd(), 'data', 'tuik-cpi.json');
+  assert.ok(fs.existsSync(cpiPath), 'TUIK CPI history must be committed with the site data');
+  const cpi = JSON.parse(fs.readFileSync(cpiPath, 'utf-8'));
+
+  assert.equal(cpi.source, 'TÜİK');
+  assert.equal(cpi.series, 'TÜFE (2025=100)');
+  assert.ok(Array.isArray(cpi.history) && cpi.history.length >= 12);
+  assert.ok(cpi.history.every((point, index) =>
+    /^\d{4}-\d{2}-01$/.test(point.date)
+      && typeof point.index === 'number'
+      && point.index > 0
+      && (index === 0 || cpi.history[index - 1].date < point.date)
+  ), 'CPI observations must be valid, positive, and chronologically unique');
 });
