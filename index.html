@@ -906,6 +906,15 @@
           <div><span class="text-slate-500 block">Maks. Düşüş</span><strong id="fundMaxDrawdown" class="text-white">--</strong></div>
           <div><span class="text-slate-500 block">Sharpe</span><strong id="fundSharpe" class="text-white">--</strong></div>
         </div>
+        <div id="fundExternalRiskMetrics" class="hidden border-t border-slate-800 pt-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div><span class="text-slate-500 block">90g Volatilite</span><strong id="fundExternalVolatility" class="text-white">--</strong></div>
+            <div><span class="text-slate-500 block">1y Maks. Düşüş</span><strong id="fundExternalMaxDrawdown" class="text-white">--</strong></div>
+            <div><span class="text-slate-500 block">90g Sharpe</span><strong id="fundExternalSharpe" class="text-white">--</strong></div>
+            <div><span class="text-slate-500 block">1y Reel Getiri</span><strong id="fundExternalRealReturn" class="text-white">--</strong></div>
+          </div>
+          <p id="fundRiskMetricsNote" class="text-[10px] text-slate-500 mt-2"></p>
+        </div>
         <p class="text-[10px] text-slate-500">Günlük tarihsel getirilerle hesaplanır; yatırım tavsiyesi değildir.</p>
       </section>
 
@@ -1970,6 +1979,39 @@
       return `%${value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
     }
 
+    function renderFundExternalRiskMetrics(fund) {
+      const section = document.getElementById('fundExternalRiskMetrics');
+      if (!section) return;
+
+      const metrics = fund?.riskMetrics;
+      const values = [
+        ['fundExternalVolatility', metrics?.volatility90, true],
+        ['fundExternalMaxDrawdown', metrics?.maxDrawdown1y, true],
+        ['fundExternalSharpe', metrics?.sharpe90, false],
+        ['fundExternalRealReturn', metrics?.realReturn1y, true]
+      ];
+      const hasMetrics = values.some(([, value]) => finiteValue(value) !== null);
+      section.classList.toggle('hidden', !hasMetrics);
+      if (!hasMetrics) return;
+
+      for (const [id, value, isPercent] of values) {
+        const element = document.getElementById(id);
+        const number = finiteValue(value);
+        if (element) {
+          element.textContent = number === null
+            ? '-'
+            : (isPercent ? formatPercentValue(number) : number.toFixed(2));
+        }
+      }
+
+      const note = document.getElementById('fundRiskMetricsNote');
+      if (note) {
+        note.textContent = metrics.asOfDate
+          ? `${metrics.asOfDate} itibarıyla; geçmiş performans geleceği göstermez.`
+          : 'Geçmiş performans geleceği göstermez.';
+      }
+    }
+
     async function openFundModal(id) {
       const fund = globalData?.funds?.[id];
       if (!fund) return;
@@ -1993,6 +2035,7 @@
         && Number.isFinite(Number(fund.riskLevel))
         ? `Risk: ${fund.riskLevel}/7`
         : 'Risk: -';
+      renderFundExternalRiskMetrics(fund);
       document.getElementById('fundModalName').textContent = fund.name;
       document.getElementById('fundModalCompany').textContent = fund.company;
       document.getElementById('fundModalPrice').textContent = formatFundPrice(fund.price, 6);

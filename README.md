@@ -21,6 +21,7 @@ Borsa İstanbul (**BIST 100, BIST 30, BIST Banka, BIST Sınai, BIST Bilişim**) 
 - 🧭 **Fon Temaları ve Kategorileri (`fon-temalar.html`):** Fonlar yatırım teması ve TEFAS kategorisine göre gruplanır; aylık/yıllık medyan getiri ile fon listeleri sunulur. Nitelikli yatırımcı fonları ve uç getiri verileri karşılaştırma özetlerine alınmaz.
 - 📉 **TÜFE Karşılaştırması:** Tema/kategori performans grafikleri, resmi TÜİK TÜFE endeksiyle aynı dönem için kıyaslanır. `data/tuik-cpi.json` yayımlanan aylık gözlemler geldikçe otomatik güncellenir.
 - 📈 **Fon Metrikleri:** Fon detayında yatırımcı sayısı ve günlük para giriş/çıkışı ayrı grafiklerde gösterilir. Manuel backfill yalnızca açıkça seçilen en fazla 25 fon için çalıştırılır (`node scripts/backfill-fund-metrics.js --codes AAL,AAK`); TEFAS güncellemeleri atlanan tarihleri son kayıt noktasından itibaren tamamlar ve deduplikasyonlu geçmişi sonraki çalıştırmalar için kaydeder.
+- 📈 **Fon Risk Verileri:** Fon fiyatı/getirisi, büyüklük, yatırımcı sayısı ve ek risk ölçüleri günlük 300 fonluk döngüyle zenginleştirilir. Ölçüler tarihli önbellekte saklanır; API anahtarı yalnızca sunucu tarafındaki GitHub Actions adımında kullanılır.
 - 📈 **Risk ve Teknik Metrikler:** Varlık detay pencereleri yıllıklandırılmış volatilite, maksimum düşüş ve Sharpe oranını gösterir. Risksiz getiri oranı kullanıcı tarafından ayarlanıp tarayıcıda saklanır (varsayılan %0). Hisselerde ayrıca SMA 20/50/200, Golden Cross/Death Cross sinyali ve 52 haftalık fiyat aralığı sunulur.
 - 📈 **Tam BIST Hisse Evreni:** BIST'te işlem gören adi paylar otomatik keşfedilir ve hisse fiyat/geçmiş verileri güncel veri iş akışında yenilenir.
 - ⏱️ **Canlı Seans & Geri Sayım Saati:** TSİ (UTC+3) çalışma saatlerini (Emir toplama, sürekli müzayede, kapanış seansı, hafta sonu) anlık izleyen ve seans açılış/kapanışına kalan süreyi hesaplayan akıllı motor.
@@ -128,9 +129,11 @@ Herhangi bir statik sunucuyla (örn: VS Code Live Server veya `npx serve .`) `in
 
 | İş Akışı | Zamanlama | Görev |
 | :--- | :--- | :--- |
-| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TÜİK TÜFE serisi gerektiğinde resmi Excel indirmesinden güncellenir; TEFAS fon geçmişindeki boşluklar tamamlanıp kaydedilir, borsa verileri derlenir ve site yayımlanır. |
+| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TÜİK TÜFE serisi gerektiğinde resmi Excel indirmesinden güncellenir; TEFAS fon geçmişindeki boşluklar tamamlanıp kaydedilir, 09:30 çalışmasında 300 fonluk risk/getiri dilimi yenilenir, borsa verileri derlenir ve site yayımlanır. |
 | **Günlük Piyasa Bülteni** | Hafta içi 12:00 TSİ | Güncel verileri derleyip kayıtlı abonelere bülten e-postası iletir; Türkiye resmî tatillerinde gönderim atlanır. |
 | **CI Test Suite** | Push / Pull Request | Node.js (`npm test`) ve Python (`unittest`) testlerini çalıştırır. |
+
+Fon risk verisi yenilemesi için depo ayarlarında `Settings > Secrets and variables > Actions` bölümüne `FONOLOJI_API_KEY` adlı bir Actions secret ekleyin. Anahtar yalnızca hafta içi 09:30 iş akışında sunucu tarafında okunur; tarayıcıya veya yayımlanan dosyalara aktarılmaz. Secret tanımlı değilse yeni API isteği yapılmaz ve önceden kaydedilmiş metrikler kullanılmaya devam eder.
 
 ---
 
