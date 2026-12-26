@@ -90,12 +90,13 @@ test('comparison series normalizes each asset to a zero-percent baseline', () =>
   assert.deepEqual(result.datasets.map(dataset => dataset.data.map(value => Number(value.toFixed(8)))), [[0, 10], [0, -10]]);
 });
 
-test('inflation comparison carries monthly CPI values across the selected daily window', () => {
+test('inflation comparison cumulatively applies monthly CPI observations in the following month', () => {
   const referenceHistory = dailyHistory(Array.from({ length: 60 }, (_, index) => 100 + index), '2026-01-15');
   const inflationHistory = [
-    { date: '2026-01-01', index: 100 },
-    { date: '2026-02-01', index: 102 },
-    { date: '2026-03-01', index: 103 }
+    { date: '2025-12-01', index: 100 },
+    { date: '2026-01-01', index: 102 },
+    { date: '2026-02-01', index: 103 },
+    { date: '2026-03-01', index: 104 }
   ];
   const cpiHistory = buildInflationComparisonHistory(inflationHistory, referenceHistory, 90);
   const comparison = buildNormalizedComparisonSeries([

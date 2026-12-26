@@ -53,7 +53,7 @@ Borsa İstanbul (**BIST 100, BIST 30, BIST Banka, BIST Sınai, BIST Bilişim**) 
 - 🧾 **Geçmiş Yatırım Backtesti:** Herhangi bir BIST hissesi veya TEFAS fonunda tek seferlik ve aylık düzenli yatırımı 1A, 3A, 6A ya da 1Y için sınayın. Sonuçlarda yatırılan toplam, güncel değer, net kâr/zarar ve yüzde getiri; yeterli kur geçmişi varsa USD bazlı getiri de gösterilir. Komisyon, vergi, temettü ve fon alım valörü hesaba katılmaz.
 
 ### 📊 5. Varlık Karşılaştırma ve Model Portföyler
-- 🔀 **Varlık Karşılaştırma (`karsilastirma.html`, `fon-detay.html`):** Karşılaştırma aracında üçe kadar hisse/fon seçin; fon detay grafiğine ise üç ek hisse/fon ekleyin. Her iki grafikte BIST 100, USD/TRY, Gram Altın ve aylık TÜFE endeksi de seçilebilir. TÜFE çizgisi son açıklanan aylık endeks değerini taşır. 1A, 3A, 6A ve 1Y aralıkları desteklenir.
+- 🔀 **Varlık Karşılaştırma (`karsilastirma.html`, `fon-detay.html`):** Karşılaştırma aracında üçe kadar hisse/fon seçin; fon detay grafiğine ise üç ek hisse/fon ekleyin. Her iki grafikte BIST 100, USD/TRY, Gram Altın ve aylık TÜFE endeksi de seçilebilir. TÜFE çizgisi seçilen dönemin başlangıcına göre kümülatif yüzde değişimi gösterir; aylık gözlemler yayımlandığı sonraki aya hizalanır ve kesikli çizgiyle sunulur. 1A, 3A, 6A ve 1Y aralıkları desteklenir.
 - 🧺 **Model Portföyler (`model-portfoy.html`):** Korumacı, dengeli ve riskli örnek dağılımları geçmiş fon fiyatlarıyla test edilir. Uygun fonlar kategori ve portföy büyüklüğüne göre seçilir, kategori ağırlıkları eşit dağıtılır ve portföy ayda bir yeniden dengelenir. Komisyon, vergi, alış-satış farkı ve yönetim ücretleri modele dahil değildir; geçmişte hayatta kalan fonlarla test yapılması yanlılık oluşturabilir.
 
 ### ✉️ 6. Canlı Piyasa Bülteni (`send-newsletter.js` & `abone.html`)

@@ -45,7 +45,7 @@
           <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="ALTIN"> Gram Altın</label>
           <label class="flex gap-2 items-center text-xs text-slate-300"><input type="checkbox" value="CPI"> Enflasyon (TÜFE)</label>
         </fieldset>
-        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; son açıklanan endeks değeri sonraki aylık gözleme kadar taşınır.</p>
+        <p class="text-[10px] text-slate-600">TÜFE aylık yayımlanır; endeks artışı seçilen dönemin başlangıcına göre kümülatif gösterilir.</p>
       </div>
 
       <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
@@ -221,23 +221,28 @@
           type: 'line',
           data: {
             labels: comparison.labels,
-            datasets: comparison.datasets.map((dataset, index) => ({
-              ...dataset,
-              borderColor: palette[index % palette.length],
-              backgroundColor: palette[index % palette.length],
-              borderWidth: 2,
-              pointRadius: 0,
-              pointHoverRadius: 4,
-              spanGaps: true,
-              tension: 0.15
-            }))
+            datasets: comparison.datasets.map((dataset, index) => {
+              const isInflation = dataset.label === 'Enflasyon (TÜFE)';
+              const color = isInflation ? '#94a3b8' : palette[index % palette.length];
+              return {
+                ...dataset,
+                borderColor: color,
+                backgroundColor: color,
+                borderDash: isInflation ? [6, 4] : [],
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                spanGaps: true,
+                tension: 0.15
+              };
+            })
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-              legend: { labels: { color: '#cbd5e1', usePointStyle: true } },
+              legend: { labels: { color: '#cbd5e1', usePointStyle: false } },
               tooltip: { callbacks: { label: context => `${context.dataset.label}: ${Number(context.parsed.y).toFixed(2)}%` } }
             },
             scales: {
