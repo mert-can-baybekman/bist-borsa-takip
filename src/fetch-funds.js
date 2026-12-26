@@ -69,7 +69,32 @@ function inferCompany(name, previousCompany) {
 }
 
 function calcReturn(price, basePrice) {
-  return basePrice > 0 ? ((price - basePrice) / basePrice) * 100 : 0;
+  return Number.isFinite(price) && Number.isFinite(basePrice) && basePrice > 0
+    ? ((price - basePrice) / basePrice) * 100
+    : null;
+}
+
+export function calculateFundPeriodReturn(history, periodDays) {
+  if (!Array.isArray(history) || history.length < 2 || !Number.isFinite(periodDays) || periodDays < 1) {
+    return null;
+  }
+
+  const latest = history[history.length - 1];
+  const latestDate = toDate(latest?.date);
+  const latestClose = finiteMetric(latest?.close);
+  if (!latestDate || latestClose === null || latestClose <= 0) return null;
+
+  const cutoff = new Date(latestDate);
+  cutoff.setUTCDate(cutoff.getUTCDate() - periodDays);
+  const earliestDate = toDate(history[0]?.date);
+  if (!earliestDate || earliestDate.getTime() > cutoff.getTime() + (7 * 24 * 60 * 60 * 1000)) return null;
+
+  const baseline = history.find(item => {
+    const date = toDate(item?.date);
+    return date && date >= cutoff;
+  });
+  const baselineClose = finiteMetric(baseline?.close);
+  return baselineClose === null || baselineClose <= 0 ? null : calcReturn(latestClose, baselineClose);
 }
 
 function finiteMetric(value) {
@@ -231,13 +256,12 @@ function categoryForFund(kind, name, config) {
 
 function makeFundObject(history, previous, config, kindLabel) {
   const latest = history[history.length - 1];
-  const at = offset => history[Math.max(0, history.length - 1 - offset)];
   const price = latest.close;
-  const dailyReturn = calcReturn(price, at(1)?.close || price);
-  const weeklyReturn = calcReturn(price, at(5)?.close || price);
-  const monthlyReturn = calcReturn(price, at(21)?.close || price);
-  const threeMonthReturn = calcReturn(price, at(63)?.close || price);
-  const yearlyReturn = calcReturn(price, history[0].close);
+  const dailyReturn = calcReturn(price, history.length > 1 ? history[history.length - 2].close : null);
+  const weeklyReturn = calculateFundPeriodReturn(history, 7);
+  const monthlyReturn = calculateFundPeriodReturn(history, 30);
+  const threeMonthReturn = calculateFundPeriodReturn(history, 90);
+  const yearlyReturn = calculateFundPeriodReturn(history, 365);
   const category = categoryForFund(latest.kind, latest.name, config);
 
   return {
@@ -252,11 +276,11 @@ function makeFundObject(history, previous, config, kindLabel) {
     featured: previous?.featured ?? config?.featured ?? false,
     desc: previous?.desc ?? config?.desc ?? `${kindLabel} kategorisinde TEFAS'ta işlem gören fon.`,
     price: Number(price.toFixed(6)),
-    dailyReturn: Number(dailyReturn.toFixed(2)),
-    weeklyReturn: Number(weeklyReturn.toFixed(2)),
-    monthlyReturn: Number(monthlyReturn.toFixed(2)),
-    threeMonthReturn: Number(threeMonthReturn.toFixed(2)),
-    yearlyReturn: Number(yearlyReturn.toFixed(2)),
+    dailyReturn: dailyReturn === null ? null : Number(dailyReturn.toFixed(2)),
+    weeklyReturn: weeklyReturn === null ? null : Number(weeklyReturn.toFixed(2)),
+    monthlyReturn: monthlyReturn === null ? null : Number(monthlyReturn.toFixed(2)),
+    threeMonthReturn: threeMonthReturn === null ? null : Number(threeMonthReturn.toFixed(2)),
+    yearlyReturn: yearlyReturn === null ? null : Number(yearlyReturn.toFixed(2)),
     totalValue: Math.round(latest.totalValue ?? previous?.totalValue ?? 0),
     investorCount: Math.round(latest.investorCount ?? previous?.investorCount ?? 0),
     sharesCount: latest.sharesCount ?? previous?.sharesCount ?? null,
@@ -286,8 +310,12 @@ export function isQualifiedInvestorFund(fund) {
 function buildFundStats(funds) {
   const fundList = Object.values(funds);
   const comparableFunds = fundList.filter(fund => !isQualifiedInvestorFund(fund));
-  const topMonthly = [...comparableFunds].sort((a, b) => b.monthlyReturn - a.monthlyReturn).slice(0, 5);
-  const topYearly = [...comparableFunds].sort((a, b) => b.yearlyReturn - a.yearlyReturn).slice(0, 5);
+  const topMonthly = [...comparableFunds]
+    .filter(fund => Number.isFinite(fund.monthlyReturn) && fund.monthlyReturn >= -100 && fund.monthlyReturn <= 1000)
+    .sort((a, b) => b.monthlyReturn - a.monthlyReturn).slice(0, 5);
+  const topYearly = [...comparableFunds]
+    .filter(fund => Number.isFinite(fund.yearlyReturn) && fund.yearlyReturn >= -100 && fund.yearlyReturn <= 1000)
+    .sort((a, b) => b.yearlyReturn - a.yearlyReturn).slice(0, 5);
   const largestFunds = [...fundList].sort((a, b) => b.totalValue - a.totalValue).slice(0, 5);
 
   return {

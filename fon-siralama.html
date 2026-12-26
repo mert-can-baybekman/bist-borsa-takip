@@ -59,7 +59,9 @@
     <p class="mt-4 text-xs text-slate-500">Getiri listeleri GYF, GSYF ve serbest fonları içermez. Veriler TEFAS fon fiyatlarından hesaplanır.</p>
   </main>
 
-  <script>
+  <script type="module">
+    import { buildFundGroups, isComparableFund, isPlausibleFundReturn } from './src/fund-themes.js';
+
     const lists = {
       yillik: {
         title: 'En Yüksek 1 Yıllık Getirili Fonlar',
@@ -85,6 +87,8 @@
     };
     const params = new URLSearchParams(window.location.search);
     const list = lists[params.get('liste')] || lists.yillik;
+    const requestedCategory = params.get('kategori');
+    const requestedGroupId = params.get('grup');
     const pageSize = 50;
     let funds = [];
     let page = 0;
@@ -94,6 +98,11 @@
     document.getElementById('listTitle').textContent = list.title;
     document.getElementById('listDescription').textContent = list.description;
     document.getElementById('metricHeading').textContent = list.heading;
+    if (requestedCategory) {
+      document.getElementById('listEyebrow').textContent = requestedCategory;
+      document.getElementById('listDescription').textContent = `${requestedCategory} kategorisindeki fonlar dönem getirisine göre sıralanmıştır.`;
+      document.getElementById('listTitle').textContent = `${requestedCategory} Fonları`;
+    }
 
     function formatPrice(value) {
       return `₺${Number(value).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 6 })}`;
@@ -161,12 +170,26 @@
       })
       .then(data => {
         if (!data.funds || typeof data.funds !== 'object') throw new Error('Fon verisi beklenen formatta değil');
-        funds = Object.values(data.funds)
-          .filter(fund => list.kind === 'size' || (
-            fund.tefasFundType !== 'GYF'
-            && fund.tefasFundType !== 'GSYF'
-            && !`${fund.category || ''} ${fund.name || ''}`.toLocaleUpperCase('tr-TR').includes('SERBEST')
-          ))
+        const allFunds = Object.values(data.funds);
+        const requestedGroup = requestedGroupId
+          ? buildFundGroups(allFunds).find(group => group.id === requestedGroupId)
+          : null;
+        if (requestedGroupId && !requestedGroup) throw new Error('Seçilen tema veya kategori bulunamadı.');
+        if (requestedGroup) {
+          const memberIds = new Set(requestedGroup.members.map(fund => fund.id));
+          document.getElementById('listEyebrow').textContent = requestedGroup.kind === 'theme' ? 'Yatırım teması' : 'Fon kategorisi';
+          document.getElementById('listTitle').textContent = `${requestedGroup.name} Fonları`;
+          document.getElementById('listDescription').textContent = `${requestedGroup.name} grubunda dönem getirisinin en yüksek olduğu fonlar.`;
+          funds = allFunds
+            .filter(fund => memberIds.has(fund.id) && isPlausibleFundReturn(fund[list.field]))
+            .sort((a, b) => Number(b[list.field]) - Number(a[list.field]));
+          render();
+          return;
+        }
+        funds = allFunds
+          .filter(fund => (!requestedCategory || fund.category === requestedCategory)
+            && (list.kind === 'size' && !requestedCategory
+              || (isComparableFund(fund) && (list.kind === 'size' || isPlausibleFundReturn(fund[list.field])))))
           .sort((a, b) => Number(b[list.field] || 0) - Number(a[list.field] || 0));
         render();
       })

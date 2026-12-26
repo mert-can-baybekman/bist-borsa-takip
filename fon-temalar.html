@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b12">
+  <title>Fon Temaları ve Kategorileri | BIST Terminal</title>
+  <meta name="description" content="TEFAS fonlarını kategori ve temalara göre inceleyin; karşılaştırılabilir fonların dönemsel getirilerini görün.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, sans-serif; background: #070b12; color: #f1f5f9; }
+    .font-num { font-family: "JetBrains Mono", monospace; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-7 sm:py-9">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <a href="index.html" class="text-sm text-slate-400 hover:text-white">← Ana sayfa</a>
+      <nav class="flex gap-2 text-xs">
+        <a href="fon-siralama.html?liste=yillik" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Fon sıralamaları</a>
+        <a href="portfoy.html" class="rounded-lg border border-slate-800 px-3 py-2 text-slate-300 hover:bg-slate-900">Portföyüm</a>
+      </nav>
+    </header>
+
+    <section class="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[.18em] text-teal-400">TEFAS fon keşfi</p>
+        <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Fonları temalara göre keşfet<span class="text-teal-400">.</span></h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Fon kategorilerinin ve ortak yatırım temalarının dönemsel getiri görünümünü inceleyin. Grup getirileri uç değerlerden etkilenmemesi için medyanla hesaplanır.</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1" aria-label="Getiri dönemi">
+        <button type="button" class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-period="monthlyReturn">1 ay</button>
+        <button type="button" class="period-button rounded-lg px-4 py-2 text-xs font-bold" data-period="yearlyReturn">1 yıl</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="themeHeading" class="space-y-4">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 id="themeHeading" class="text-xl font-bold">Gündemdeki temalar</h2>
+          <p class="mt-1 text-xs text-slate-500">Fon adı ve kategori bilgisinden eşleştirilmiş temalar</p>
+        </div>
+        <a href="#allGroups" class="text-xs font-semibold text-teal-400 hover:text-teal-300">Tüm kategoriler →</a>
+      </div>
+      <div id="themeGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite"></div>
+    </section>
+
+    <section id="allGroups" class="space-y-4">
+      <div>
+        <h2 class="text-xl font-bold">Fon kategorileri</h2>
+        <p class="mt-1 text-xs text-slate-500">Her kart ilgili fon listesine ve dönemsel kategori özetine gider.</p>
+      </div>
+      <div id="categoryGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <section id="groupDetail" class="hidden scroll-mt-6 space-y-4 rounded-2xl border border-slate-800 bg-[#0d1322] p-4 sm:p-6" aria-live="polite">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate-800 pb-4 sm:flex-row sm:items-start">
+        <div class="min-w-0">
+          <a id="groupBackLink" href="fon-temalar.html" class="text-xs text-slate-500 hover:text-white">← Tüm temalar ve kategoriler</a>
+          <p id="groupKind" class="mt-4 text-xs font-bold uppercase tracking-widest text-teal-400">Fon grubu</p>
+          <h2 id="groupTitle" class="mt-1 text-2xl font-black"></h2>
+          <p id="groupDescription" class="mt-1 max-w-2xl text-sm text-slate-400"></p>
+        </div>
+        <a id="groupRankingLink" href="fon-siralama.html?liste=yillik" class="shrink-0 rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-teal-500">Getiri sıralamasını aç →</a>
+      </div>
+      <div id="groupSummary" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 id="leadersTitle" class="font-bold">Bu grupta öne çıkan fonlar</h3>
+          <p id="leadersNote" class="mt-1 text-xs text-slate-500"></p>
+        </div>
+        <label class="sr-only" for="leaderSearch">Fon ara</label>
+        <input id="leaderSearch" type="search" placeholder="Bu grupta fon ara..."
+          class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm sm:w-72">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[620px] text-left text-sm">
+          <thead class="text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="px-3 py-3">#</th><th class="px-3 py-3">Fon</th><th class="px-3 py-3 text-right">1 ay</th><th class="px-3 py-3 text-right">1 yıl</th><th class="px-3 py-3 text-right">Büyüklük</th>
+            </tr>
+          </thead>
+          <tbody id="leadersList" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+      <p id="emptyLeaders" class="hidden rounded-xl border border-dashed border-slate-700 p-5 text-sm text-slate-400">Seçilen dönem için makul ve yeterli getiri verisi bulunan fon yok.</p>
+    </section>
+
+    <p class="border-t border-slate-800 pt-4 text-xs leading-5 text-slate-500">Getiriler TEFAS birim pay değerlerinden hesaplanan dönemsel değişimlerdir; kategori ve tema özeti, veri bulunan fon getirilerinin medyanıdır. -%100 altı veya %1.000 üzeri getiriler özet ve lider listelerine dahil edilmez. GYF, GSYF ve serbest fonlar nitelikli yatırımcı kısıtı nedeniyle karşılaştırma gruplarında gösterilmez. Geçmiş performans gelecek getiriyi göstermez; bu sayfa yatırım tavsiyesi değildir.</p>
+    <p id="pageError" class="hidden rounded-xl border border-rose-900 bg-rose-950/30 p-4 text-sm text-rose-300" role="alert"></p>
+  </main>
+
+  <script type="module">
+    import { buildFundGroups, summarizeFundGroup, isPlausibleFundReturn } from './src/fund-themes.js';
+
+    const params = new URLSearchParams(location.search);
+    const requestedGroup = params.get('grup');
+    let groups = [];
+    let periodField = 'yearlyReturn';
+    let selectedGroup = null;
+    let searchQuery = '';
+
+    function safe(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function formatPercent(value) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return 'Veri yok';
+      const parsed = Number(value);
+      return `${parsed > 0 ? '+' : ''}%${parsed.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+    }
+
+    function formatSize(value) {
+      if (!Number.isFinite(value) || value <= 0) return 'Veri yok';
+      if (value >= 1e9) return `${(value / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} Mr ₺`;
+      if (value >= 1e6) return `${(value / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} Mn ₺`;
+      return `${value.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺`;
+    }
+
+    function groupUrl(group) {
+      return `fon-temalar.html?grup=${encodeURIComponent(group.id)}`;
+    }
+
+    function groupCard(group, index) {
+      const summary = summarizeFundGroup(group, periodField);
+      const palette = ['border-teal-500/30 from-teal-950/70', 'border-sky-500/30 from-sky-950/60', 'border-amber-500/30 from-amber-950/50', 'border-violet-500/30 from-violet-950/50'];
+      const colors = palette[index % palette.length];
+      const leaders = summary.leaders.slice(0, 3).map(fund => safe(fund.code)).join(' · ');
+      const countText = summary.measuredCount === summary.fundCount
+        ? `${summary.fundCount.toLocaleString('tr-TR')} fon`
+        : `${summary.fundCount.toLocaleString('tr-TR')} fon · ${summary.measuredCount.toLocaleString('tr-TR')} getirisi ölçülebilir`;
+      return `<a href="${groupUrl(group)}" class="group-card group relative overflow-hidden rounded-2xl border bg-gradient-to-br ${colors} to-slate-950 p-4 transition hover:-translate-y-0.5 hover:border-teal-300/60">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-teal-200/80">${group.kind === 'theme' ? 'Tema' : 'Kategori'}</span>
+        <h3 class="mt-2 min-h-12 text-lg font-bold leading-6">${safe(group.name)}</h3>
+        <p class="mt-1 text-xs text-slate-400">${countText} · ${formatSize(summary.totalAssets)}</p>
+        <div class="mt-4 flex items-end justify-between gap-2 border-t border-white/10 pt-3">
+          <div><p class="text-[10px] text-slate-400">Medyan ${periodField === 'yearlyReturn' ? '1 yıl' : '1 ay'}</p><p class="mt-1 font-num text-lg font-black ${summary.medianReturn === null ? 'text-slate-500' : summary.medianReturn >= 0 ? 'text-teal-300' : 'text-rose-300'}">${formatPercent(summary.medianReturn)}</p></div>
+          <span class="max-w-[55%] truncate text-right text-[10px] text-slate-500">${leaders || 'Yeterli getiri verisi yok'}</span>
+        </div>
+      </a>`;
+    }
+
+    function renderGroups() {
+      const themes = groups.filter(group => group.kind === 'theme');
+      const categories = groups.filter(group => group.kind === 'category')
+        .sort((a, b) => (summarizeFundGroup(b, periodField).medianReturn ?? -Infinity)
+          - (summarizeFundGroup(a, periodField).medianReturn ?? -Infinity));
+      document.getElementById('themeGrid').innerHTML = themes.map(groupCard).join('');
+      document.getElementById('categoryGrid').innerHTML = categories.map(groupCard).join('');
+    }
+
+    function renderLeaders() {
+      if (!selectedGroup) return;
+      const summary = summarizeFundGroup(selectedGroup, periodField);
+      const funds = summary.leaders.filter(fund => {
+        const search = `${fund.code} ${fund.name} ${fund.company || ''}`.toLocaleUpperCase('tr-TR');
+        return search.includes(searchQuery);
+      });
+      document.getElementById('leadersTitle').textContent = `Bu grupta öne çıkan fonlar · ${periodField === 'yearlyReturn' ? '1 yıl' : '1 ay'}`;
+      document.getElementById('leadersNote').textContent = `${funds.length.toLocaleString('tr-TR')} fon · yalnızca makul aralıkta dönem getirisi olanlar`;
+      document.getElementById('leadersList').innerHTML = funds.slice(0, 100).map((fund, index) => {
+        const monthly = isPlausibleFundReturn(fund.monthlyReturn) ? Number(fund.monthlyReturn) : null;
+        const yearly = isPlausibleFundReturn(fund.yearlyReturn) ? Number(fund.yearlyReturn) : null;
+        const current = Number(fund[periodField]);
+        const tone = current >= 0 ? 'text-teal-300' : 'text-rose-300';
+        return `<tr class="hover:bg-slate-800/40">
+          <td class="px-3 py-3 font-num text-slate-500">${index + 1}</td>
+          <td class="px-3 py-3"><a href="fon-detay.html?fon=${encodeURIComponent(fund.id || fund.code)}" class="font-bold text-white hover:text-teal-300">${safe(fund.code)}</a><div class="mt-0.5 max-w-lg truncate text-xs text-slate-400">${safe(fund.name)}</div></td>
+          <td class="px-3 py-3 text-right font-num ${monthly === null ? 'text-slate-500' : monthly >= 0 ? 'text-teal-300' : 'text-rose-300'}">${formatPercent(monthly)}</td>
+          <td class="px-3 py-3 text-right font-num ${yearly === null ? 'text-slate-500' : yearly >= 0 ? 'text-teal-300' : 'text-rose-300'}">${formatPercent(yearly)}</td>
+          <td class="px-3 py-3 text-right font-num text-slate-300">${formatSize(Number(fund.totalValue))}</td>
+        </tr>`;
+      }).join('');
+      const empty = document.getElementById('emptyLeaders');
+      empty.classList.toggle('hidden', funds.length > 0);
+    }
+
+    function renderDetail() {
+      selectedGroup = groups.find(group => group.id === requestedGroup) || null;
+      const section = document.getElementById('groupDetail');
+      if (!selectedGroup) return;
+      section.classList.remove('hidden');
+      const summary = summarizeFundGroup(selectedGroup, periodField);
+      document.getElementById('groupKind').textContent = selectedGroup.kind === 'theme' ? 'Yatırım teması' : 'Fon kategorisi';
+      document.getElementById('groupTitle').textContent = selectedGroup.name;
+      document.getElementById('groupDescription').textContent = selectedGroup.description;
+      document.getElementById('groupRankingLink').href = `fon-siralama.html?liste=${periodField === 'yearlyReturn' ? 'yillik' : 'aylik'}&grup=${encodeURIComponent(selectedGroup.id)}`;
+      document.getElementById('groupSummary').innerHTML = [
+        ['Fon sayısı', summary.fundCount.toLocaleString('tr-TR')],
+        ['Medyan getiri', formatPercent(summary.medianReturn)],
+        ['Getirisi ölçülebilir', summary.measuredCount.toLocaleString('tr-TR')],
+        ['Toplam büyüklük', formatSize(summary.totalAssets)]
+      ].map(([label, value]) => `<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3"><p class="text-[10px] text-slate-500">${label}</p><p class="mt-1 font-num text-sm font-bold text-slate-100">${safe(value)}</p></div>`).join('');
+      renderLeaders();
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.querySelectorAll('.period-button').forEach(button => button.addEventListener('click', () => {
+      periodField = button.dataset.period;
+      document.querySelectorAll('.period-button').forEach(item => {
+        const active = item === button;
+        item.className = `period-button rounded-lg px-4 py-2 text-xs font-bold ${active ? 'bg-teal-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+      renderGroups();
+      if (selectedGroup) {
+        const summary = summarizeFundGroup(selectedGroup, periodField);
+        document.getElementById('groupSummary').children[1].lastElementChild.textContent = formatPercent(summary.medianReturn);
+        document.getElementById('groupRankingLink').href = `fon-siralama.html?liste=${periodField === 'yearlyReturn' ? 'yillik' : 'aylik'}&grup=${encodeURIComponent(selectedGroup.id)}`;
+        renderLeaders();
+      }
+    }));
+
+    document.getElementById('leaderSearch').addEventListener('input', event => {
+      searchQuery = event.target.value.trim().toLocaleUpperCase('tr-TR');
+      renderLeaders();
+    });
+
+    fetch('data.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`Fon kataloğu alınamadı (HTTP ${response.status})`);
+        return response.json();
+      })
+      .then(data => {
+        if (!data.funds || typeof data.funds !== 'object') throw new Error('Fon verisi beklenen biçimde değil');
+        groups = buildFundGroups(Object.values(data.funds));
+        renderGroups();
+        renderDetail();
+        const activeButton = document.querySelector(`.period-button[data-period="${periodField}"]`);
+        activeButton.className = 'period-button rounded-lg px-4 py-2 text-xs font-bold bg-teal-600 text-white';
+      })
+      .catch(error => {
+        const alert = document.getElementById('pageError');
+        alert.textContent = error.message;
+        alert.classList.remove('hidden');
+      });
+  </script>
+</body>
+</html>

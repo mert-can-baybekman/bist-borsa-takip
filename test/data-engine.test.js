@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { FUNDS_CONFIG } from '../src/funds-config.js';
-import { deriveFundCashFlow, isQualifiedInvestorFund } from '../src/fetch-funds.js';
+import { calculateFundPeriodReturn, deriveFundCashFlow, isQualifiedInvestorFund } from '../src/fetch-funds.js';
 import { filterFundHistoryByDays, normalizeFundHistory, parseTurkishOrIsoDate } from '../src/fund-history.js';
 
 test('deriveFundCashFlow removes the price-return effect from portfolio growth', () => {
@@ -23,6 +23,17 @@ test('deriveFundCashFlow removes the price-return effect from portfolio growth',
     deriveFundCashFlow({ totalValue: null, close: 12 }, { totalValue: 1000, close: 10 }),
     null
   );
+});
+
+test('fund period returns require the requested history window', () => {
+  const recent = [
+    { date: '2026-12-01', close: 100 },
+    { date: '2026-12-26', close: 110 }
+  ];
+
+  assert.equal(calculateFundPeriodReturn(recent, 30), 10);
+  assert.equal(calculateFundPeriodReturn(recent, 365), null);
+  assert.equal(calculateFundPeriodReturn([{ date: '2026-12-26', close: 100 }], 7), null);
 });
 
 test('mixed ISO and Turkish fund dates retain the full selected calendar range', () => {
@@ -55,13 +66,15 @@ test('mixed ISO and Turkish fund dates retain the full selected calendar range',
   assert.equal(filterFundHistoryByDays(history, 365).length, 256);
 });
 
-test('GitHub Pages artifact includes the fund history module used by the modal', () => {
+test('GitHub Pages artifact includes the fund analysis pages and modules', () => {
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf-8');
-  assert.match(workflow, /cp src\/fund-history\.js src\/financial-analysis\.js _site\/src\//);
+  assert.match(workflow, /src\/fund-themes\.js _site\/src\//);
   assert.match(workflow, /test -s _site\/src\/financial-analysis\.js/);
   assert.match(workflow, /karsilastirma\.html/);
   assert.match(workflow, /fon-detay\.html/);
+  assert.match(workflow, /fon-temalar\.html/);
   assert.ok(fs.existsSync('fon-detay.html'), 'Fund detail page must exist');
+  assert.ok(fs.existsSync('fon-temalar.html'), 'Fund themes page must exist');
 });
 
 test('data.json exists and adheres to the production schema', () => {
@@ -125,8 +138,8 @@ test('data.json exists and adheres to the production schema', () => {
     assert.ok(fund, `Fund ${fCode} must exist in data.funds`);
     assert.ok(typeof fund.price === 'number' && fund.price > 0, `${fCode} price must be positive`);
     assert.ok(typeof fund.dailyReturn === 'number', `${fCode} dailyReturn must be numeric`);
-    assert.ok(typeof fund.monthlyReturn === 'number', `${fCode} monthlyReturn must be numeric`);
-    assert.ok(typeof fund.yearlyReturn === 'number', `${fCode} yearlyReturn must be numeric`);
+    assert.ok(typeof fund.monthlyReturn === 'number' || fund.monthlyReturn === null, `${fCode} monthlyReturn must be numeric or null`);
+    assert.ok(typeof fund.yearlyReturn === 'number' || fund.yearlyReturn === null, `${fCode} yearlyReturn must be numeric or null`);
     assert.ok(fund.category, `${fCode} category must be defined`);
   }
 
