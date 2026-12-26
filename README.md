@@ -17,7 +17,7 @@ Borsa İstanbul (**BIST 100, BIST 30, BIST Banka, BIST Sınai, BIST Bilişim**) 
 - ⚡ **Ayrıştırılmış Hafif CDN Mimarisi (`data/history/`, `data/fund-history/`):** BIST adi paylarının ve tüm TEFAS fon türlerinin fiyat geçmişleri ayrı dosyalarda saklanır; grafik verileri gerektiğinde yüklenir.
 - 🏛️ **TEFAS Fon Kütüphanesi:** Yatırım, emeklilik, borsa yatırım, gayrimenkul ve girişim sermayesi fonları TEFAS'ın resmi toplu API'sinden keşfedilir; fon geçmiş grafikleri 1 yıla kadar gösterilir. Getiri kıyaslamaları nitelikli yatırımcı fonlarını (GYF, GSYF ve serbest fonlar) hariç tutar.
 - 🏆 **Fon Sıralama Sayfaları (`fon-siralama.html`):** En yüksek yıllık/aylık getirili ve en büyük fon kartları, arama ve sayfalama içeren kendi sıralama listelerine yönlendirir.
-- 📈 **Fon Metrikleri:** Fon detayında yatırımcı sayısı ve günlük para giriş/çıkışı ayrı grafiklerde gösterilir. Manuel backfill yalnızca açıkça seçilen en fazla 25 fon için çalıştırılır (`node scripts/backfill-fund-metrics.js --codes AAL,AAK`); günlük güncellemeler TEFAS verisini kullanır.
+- 📈 **Fon Metrikleri:** Fon detayında yatırımcı sayısı ve günlük para giriş/çıkışı ayrı grafiklerde gösterilir. Manuel backfill yalnızca açıkça seçilen en fazla 25 fon için çalıştırılır (`node scripts/backfill-fund-metrics.js --codes AAL,AAK`); TEFAS güncellemeleri atlanan tarihleri son kayıt noktasından itibaren tamamlar ve deduplikasyonlu geçmişi sonraki çalıştırmalar için kaydeder.
 - 📈 **Tam BIST Hisse Evreni:** BIST'te işlem gören adi paylar otomatik keşfedilir ve hisse fiyat/geçmiş verileri piyasa veri sağlayıcısından güncellenir.
 - ⏱️ **Canlı Seans & Geri Sayım Saati:** TSİ (UTC+3) çalışma saatlerini (Emir toplama, sürekli müzayede, kapanış seansı, hafta sonu) anlık izleyen ve seans açılış/kapanışına kalan süreyi hesaplayan akıllı motor.
 - 🚥 **Kayan Piyasa Bandı (Ticker Marquee):** Endeksler, dövizler, altın, hisseler ve fonları kesintisiz kayan bantta canlı gösterim.
@@ -113,7 +113,7 @@ Herhangi bir statik sunucuyla (örn: VS Code Live Server veya `npx serve .`) `in
 
 | İş Akışı | Zamanlama | Görev |
 | :--- | :--- | :--- |
-| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TEFAS fonları ve borsa verileri derlenir, `data.json` üretilip GitHub Pages'e yüklenir. |
+| **Piyasa Verisi, Fonlar & Dağıtım** | Hafta içi 09:30 (Piyasa öncesi fon güncellemesi) ve 10:00 - 19:00 (Her saat başı) | TEFAS fon geçmişindeki boşluklar tamamlanıp kaydedilir; borsa verileri derlenir, `data.json` üretilip GitHub Pages'e yüklenir. |
 | **Günlük Piyasa Bülteni** | Her gün 12:00 TSİ | Güncel verileri derleyip kayıtlı abonelere bülten e-postası iletir. |
 | **CI Test Suite** | Push / Pull Request | Tüm birim testleri (`npm test`) otomatik çalıştırır. |
 

@@ -187,11 +187,18 @@
       </div>
     </header>
 
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="text-lg font-bold font-display text-slate-100">Bugünün piyasa özeti</h2>
+        <p class="mt-0.5 text-xs text-slate-500">BIST 100, gram altın ve seçili piyasa göstergeleri</p>
+      </div>
+    </div>
+
     <!-- ================= 4 HERO METRIC CARDS ================= -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="heroMetrics">
       
       <!-- BIST 100 -->
-      <div onclick="openIndexModal('XU100')" class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-sky-500/50 hover:shadow-sky-500/10" title="BIST 100 Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XU100')" class="order-1 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-sky-500/50 hover:shadow-sky-500/10" title="BIST 100 Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Ana Endeks
@@ -220,7 +227,7 @@
       </div>
 
       <!-- BIST 30 -->
-      <div onclick="openIndexModal('XU030')" class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-indigo-500/50 hover:shadow-indigo-500/10" title="BIST 30 Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XU030')" class="order-3 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-indigo-500/50 hover:shadow-indigo-500/10" title="BIST 30 Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             BIST 30
@@ -249,7 +256,7 @@
       </div>
 
       <!-- BIST Banka -->
-      <div onclick="openIndexModal('XBANK')" class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-emerald-500/50 hover:shadow-emerald-500/10" title="BIST Banka Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XBANK')" class="order-4 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-emerald-500/50 hover:shadow-emerald-500/10" title="BIST Banka Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Bankacılık
@@ -278,7 +285,7 @@
       </div>
 
       <!-- Gram Altın -->
-      <div onclick="openIndexModal('ALTIN')" class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-amber-500/50 hover:shadow-amber-500/10" title="Gram Altın Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('ALTIN')" class="order-2 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-amber-500/50 hover:shadow-amber-500/10" title="Gram Altın Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Kıymetli Maden
@@ -306,6 +313,34 @@
         </div>
       </div>
 
+    </section>
+
+    <section class="space-y-3" aria-labelledby="homeFundHighlightsTitle">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="homeFundHighlightsTitle" class="text-base font-bold font-display text-slate-200">Fonlarda öne çıkanlar</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Karşılaştırmaya uygun fonlarda dönem liderleri</p>
+        </div>
+        <a href="fon-siralama.html?liste=yillik" class="text-xs font-semibold text-sky-400 hover:text-sky-300">Tüm sıralamalar →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a id="homeTopMonthlyFundCard" href="fon-siralama.html?liste=aylik" class="glass-card rounded-2xl border border-slate-800/80 p-4 transition-colors hover:border-sky-500/40">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs text-slate-400">1 aylık getiri lideri</span>
+            <span id="homeTopMonthlyFundReturn" class="font-num text-sm font-bold text-sky-300">--</span>
+          </div>
+          <div id="homeTopMonthlyFundName" class="mt-2 truncate font-semibold text-slate-100">Fon verisi yükleniyor...</div>
+          <div class="mt-1 text-[11px] text-slate-500">Fon detayını aç →</div>
+        </a>
+        <a id="homeTopYearlyFundCard" href="fon-siralama.html?liste=yillik" class="glass-card rounded-2xl border border-slate-800/80 p-4 transition-colors hover:border-emerald-500/40">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs text-slate-400">1 yıllık getiri lideri</span>
+            <span id="homeTopYearlyFundReturn" class="font-num text-sm font-bold text-emerald-300">--</span>
+          </div>
+          <div id="homeTopYearlyFundName" class="mt-2 truncate font-semibold text-slate-100">Fon verisi yükleniyor...</div>
+          <div class="mt-1 text-[11px] text-slate-500">Fon detayını aç →</div>
+        </a>
+      </div>
     </section>
 
     <!-- ================= SECONDARY CURRENCY / COMMODITY STRIP ================= -->
@@ -2604,6 +2639,16 @@
           const topYearlyFund = [...comparableFunds].sort((a, b) => b.yearlyReturn - a.yearlyReturn)[0];
           const topMonthlyFund = [...comparableFunds].sort((a, b) => b.monthlyReturn - a.monthlyReturn)[0];
           const largestFund = [...funds].sort((a, b) => b.totalValue - a.totalValue)[0];
+          for (const [period, leader] of [['Monthly', topMonthlyFund], ['Yearly', topYearlyFund]]) {
+            if (!leader) continue;
+            const returnValue = finiteValue(leader[period === 'Monthly' ? 'monthlyReturn' : 'yearlyReturn']);
+            const card = document.getElementById(`homeTop${period}FundCard`);
+            card.href = `fon-detay.html?fon=${encodeURIComponent(leader.id)}`;
+            document.getElementById(`homeTop${period}FundName`).textContent = `${leader.code} · ${leader.name}`;
+            document.getElementById(`homeTop${period}FundReturn`).textContent = returnValue === null
+              ? 'Veri yok'
+              : `${returnValue > 0 ? '+' : ''}${returnValue.toFixed(2)}%`;
+          }
           if (topYearlyFund) {
             document.getElementById('fundTopYearlyCode').textContent = topYearlyFund.code;
             document.getElementById('fundTopYearlyReturn').textContent = `${topYearlyFund.yearlyReturn >= 0 ? '+' : ''}${topYearlyFund.yearlyReturn.toFixed(2)}%`;

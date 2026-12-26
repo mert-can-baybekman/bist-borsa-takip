@@ -78,6 +78,32 @@ function finiteMetric(value) {
     : Number(value);
 }
 
+export function getFundHistoryStartDate(previousHistories, endDate, includeFullHistory = false) {
+  const historyDays = includeFullHistory ? HISTORY_DAYS : LATEST_HISTORY_DAYS;
+  const defaultStart = new Date(endDate);
+  defaultStart.setUTCDate(defaultStart.getUTCDate() - (historyDays - 1));
+  if (includeFullHistory) return defaultStart;
+
+  const historyFloor = new Date(endDate);
+  historyFloor.setUTCDate(historyFloor.getUTCDate() - (HISTORY_DAYS - 1));
+  let earliestLatestDate = null;
+
+  for (const savedHistory of Object.values(previousHistories || {})) {
+    const history = Array.isArray(savedHistory) ? savedHistory : savedHistory?.history;
+    if (!Array.isArray(history)) continue;
+    const validDates = history.map(item => item?.date).filter(date => toDate(date)).sort();
+    const latestDate = validDates.at(-1);
+    if (latestDate && (!earliestLatestDate || latestDate < earliestLatestDate)) {
+      earliestLatestDate = latestDate;
+    }
+  }
+
+  if (!earliestLatestDate) return historyFloor;
+  const catchUpStart = toDate(earliestLatestDate);
+  catchUpStart.setUTCDate(catchUpStart.getUTCDate() + 1);
+  return catchUpStart < historyFloor ? historyFloor : catchUpStart < defaultStart ? catchUpStart : defaultStart;
+}
+
 export function deriveFundCashFlow(current, previous) {
   const currentValue = finiteMetric(current?.totalValue);
   const previousValue = finiteMetric(previous?.totalValue);
@@ -278,15 +304,13 @@ export async function fetchTefasFunds(previousFunds = {}, {
 } = {}) {
   const now = new Date();
   const endDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const startDate = new Date(endDate);
-  const historyDays = includeFullHistory ? HISTORY_DAYS : LATEST_HISTORY_DAYS;
-  startDate.setUTCDate(startDate.getUTCDate() - (historyDays - 1));
+  const startDate = getFundHistoryStartDate(previousHistories, endDate, includeFullHistory);
   const configByCode = new Map(FUNDS_CONFIG.map(config => [config.code, config]));
   const previousByCode = priorFundIndex(previousFunds);
   const historyById = new Map();
   const activeFundIds = new Set();
 
-  console.log(`🌐 TEFAS'ın 5 resmi fon türü için ${historyDays} günlük toplu fiyat geçmişi çekiliyor...`);
+  console.log(`🌐 TEFAS'ın 5 resmi fon türü için ${toCompactDate(startDate)}-${toCompactDate(endDate)} fiyat geçmişi çekiliyor...`);
   if (!includeFullHistory) {
     for (const [id, savedHistory] of Object.entries(previousHistories)) {
       const prices = Array.isArray(savedHistory) ? savedHistory : savedHistory?.history;
