@@ -115,28 +115,36 @@
   </div>
 
   <!-- ================= MAIN CONTAINER ================= -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6 w-full flex-grow">
+  <main class="w-full flex-grow">
+    <div class="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 py-4 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-7 lg:px-8">
+      <aside class="lg:sticky lg:top-14 lg:h-[calc(100vh-4rem)] lg:self-start" aria-label="Gezinme">
+        <div class="flex items-center gap-3 border-b border-slate-800/80 px-2 pb-4 lg:mb-4">
+          <img src="favicon.svg" alt="" class="h-10 w-10 rounded-xl shadow-md shadow-sky-500/20">
+          <div class="min-w-0">
+            <a href="#market-summary" class="font-display text-lg font-black tracking-tight text-white">BIST Terminal</a>
+            <p class="text-[10px] text-slate-500">Piyasa ve fon analizi</p>
+          </div>
+        </div>
+        <nav class="flex gap-1 overflow-x-auto pb-1 text-sm lg:max-h-[calc(100vh-8rem)] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1" aria-label="Ana menü">
+          <a href="#market-summary" class="shrink-0 rounded-xl bg-slate-800/70 px-3 py-2.5 font-semibold text-slate-100 hover:bg-slate-800"><span class="mr-2 text-amber-300">◷</span>Bugün</a>
+          <a href="#searchInput" onclick="focusMarketSearch(); return false;" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-slate-500">⌕</span>Arama</a>
+          <a href="#stocksMainSection" onclick="switchMainTab('stocks'); document.getElementById('stocksMainSection').scrollIntoView({behavior:'smooth'}); return false;" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-sky-400">↗</span>Hisseler</a>
+          <a href="#fundsMainSection" onclick="switchMainTab('funds'); document.getElementById('fundsMainSection').scrollIntoView({behavior:'smooth'}); return false;" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-amber-400">▤</span>Fonlar</a>
+          <a href="#stocksMainSection" onclick="openHomeFavorites('stocks'); return false;" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-rose-400">☆</span>Hisse takibim</a>
+          <a href="#fundsMainSection" onclick="openHomeFavorites('funds'); return false;" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-rose-400">☆</span>Fon takibim</a>
+          <a href="fon-temalar.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-teal-400">◈</span>Analiz ve temalar</a>
+          <a href="karsilastirma.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-sky-400">⇄</span>Karşılaştır</a>
+          <a href="model-portfoy.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-teal-400">▥</span>Model portföyler</a>
+          <a href="portfoy.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-emerald-400">◉</span>Portföyüm</a>
+          <a href="hesaplayici.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-purple-400">▦</span>Hesaplayıcı</a>
+          <a href="abone.html" class="shrink-0 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-slate-800/70 hover:text-white"><span class="mr-2 text-amber-400">✉</span>Bülten</a>
+        </nav>
+      </aside>
+      <div class="min-w-0 space-y-4">
 
     <!-- Top Navigation & Market Clock Bar -->
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/60 pb-5">
-      
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3.5">
-        <img src="favicon.svg" alt="BIST Terminal Logo" class="w-12 h-12 rounded-2xl shadow-lg shadow-sky-500/25">
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-2xl sm:text-3xl font-black font-display tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-              BIST Terminal
-            </h1>
-            <span class="bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[10px] font-bold px-2 py-0.5 rounded-md font-mono">
-              v2.0 PRO
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">Borsa İstanbul Derinlik, Teknik Göstergeler & Portföy Portalı</p>
-        </div>
-      </div>
-
-      <!-- Market Clock, Status & Quick Action Links -->
+    <header class="flex flex-wrap items-center justify-end gap-2 border-b border-slate-800/60 pb-3">
+      <!-- Market Clock, Status & Refresh -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
         
         <!-- Live Clock Pill (TSİ) -->
@@ -159,30 +167,6 @@
           <span id="dataFreshnessAgo" class="text-[10px] text-sky-400 bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.5 rounded font-sans">Canlı</span>
         </div>
 
-        <!-- Navigation Links -->
-        <a href="portfoy.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/40 text-emerald-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          <span>Portföy Takip</span>
-        </a>
-
-        <a href="hesaplayici.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-purple-500/40 text-purple-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-          <span class="hidden sm:inline">Hesaplayıcı</span>
-        </a>
-
-        <a href="karsilastirma.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-sky-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
-          <span>Karşılaştır</span>
-        </a>
-
-        <a href="model-portfoy.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-teal-500/40 text-teal-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
-          <span>Model Portföyler</span>
-        </a>
-
-        <a href="abone.html" class="flex items-center gap-1.5 bg-[#0d131f] hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 text-amber-400 text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-          <span class="hidden sm:inline">Bülten</span>
-        </a>
-
         <!-- Live Refresh Button -->
         <button id="refreshBtn" onclick="refreshMarketData()" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-sky-600/20 transition-all cursor-pointer">
           <svg id="refreshIcon" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -191,18 +175,18 @@
       </div>
     </header>
 
-    <div class="flex flex-wrap items-end justify-between gap-2">
+    <div id="market-summary" class="flex flex-wrap items-end justify-between gap-2 scroll-mt-16">
       <div>
-        <h2 class="text-lg font-bold font-display text-slate-100">Bugünün piyasa özeti</h2>
-        <p class="mt-0.5 text-xs text-slate-500">BIST 100, gram altın ve seçili piyasa göstergeleri</p>
+        <h2 class="text-base font-bold font-display text-slate-100">Bugünün piyasa özeti</h2>
+        <p class="text-[11px] text-slate-500">BIST 100, gram altın ve seçili piyasa göstergeleri</p>
       </div>
     </div>
 
     <!-- ================= 4 HERO METRIC CARDS ================= -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="heroMetrics">
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5" id="heroMetrics">
       
       <!-- BIST 100 -->
-      <div onclick="openIndexModal('XU100')" class="order-1 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-sky-500/50 hover:shadow-sky-500/10" title="BIST 100 Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XU100')" class="order-1 glass-card glass-card-hover rounded-2xl p-3 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-sky-500/50 hover:shadow-sky-500/10" title="BIST 100 Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Ana Endeks
@@ -216,22 +200,22 @@
               <h3 class="text-xs text-slate-400 font-medium group-hover:text-white transition-colors">BIST 100 (XU100)</h3>
               <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-            <div id="xu100Price" class="text-2xl font-black font-num tracking-tight text-white mt-0.5">--</div>
+            <div id="xu100Price" class="text-xl font-black font-num tracking-tight text-white mt-0.5">--</div>
           </div>
           <div id="xu100Change" class="text-right text-xs font-num font-semibold text-slate-400">--</div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-2 font-mono">
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-1.5 font-mono">
           <span>RSI: <strong id="xu100Rsi" class="text-slate-300">--</strong></span>
           <span id="xu100Range">G: -- - --</span>
         </div>
-        <div class="mt-2 text-[10px] text-sky-400/80 group-hover:text-sky-300 flex items-center justify-between transition-colors font-sans">
+        <div class="mt-1.5 text-[10px] text-sky-400/80 group-hover:text-sky-300 flex items-center justify-between transition-colors font-sans">
           <span>Geçmiş grafik ve verileri gör</span>
           <span class="font-mono text-xs">↗</span>
         </div>
       </div>
 
       <!-- BIST 30 -->
-      <div onclick="openIndexModal('XU030')" class="order-3 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-indigo-500/50 hover:shadow-indigo-500/10" title="BIST 30 Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XU030')" class="order-3 glass-card glass-card-hover rounded-2xl p-3 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-indigo-500/50 hover:shadow-indigo-500/10" title="BIST 30 Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             BIST 30
@@ -245,22 +229,22 @@
               <h3 class="text-xs text-slate-400 font-medium group-hover:text-white transition-colors">BIST 30 (XU030)</h3>
               <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-            <div id="xu030Price" class="text-2xl font-black font-num tracking-tight text-white mt-0.5">--</div>
+            <div id="xu030Price" class="text-xl font-black font-num tracking-tight text-white mt-0.5">--</div>
           </div>
           <div id="xu030Change" class="text-right text-xs font-num font-semibold text-slate-400">--</div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-2 font-mono">
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-1.5 font-mono">
           <span>Önceki Kapanış:</span>
           <span id="xu030Prev" class="text-slate-300">--</span>
         </div>
-        <div class="mt-2 text-[10px] text-indigo-400/80 group-hover:text-indigo-300 flex items-center justify-between transition-colors font-sans">
+        <div class="mt-1.5 text-[10px] text-indigo-400/80 group-hover:text-indigo-300 flex items-center justify-between transition-colors font-sans">
           <span>Geçmiş grafik ve verileri gör</span>
           <span class="font-mono text-xs">↗</span>
         </div>
       </div>
 
       <!-- BIST Banka -->
-      <div onclick="openIndexModal('XBANK')" class="order-4 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-emerald-500/50 hover:shadow-emerald-500/10" title="BIST Banka Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('XBANK')" class="order-4 glass-card glass-card-hover rounded-2xl p-3 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-emerald-500/50 hover:shadow-emerald-500/10" title="BIST Banka Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Bankacılık
@@ -274,22 +258,22 @@
               <h3 class="text-xs text-slate-400 font-medium group-hover:text-white transition-colors">BIST Banka (XBANK)</h3>
               <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-            <div id="xbankPrice" class="text-2xl font-black font-num tracking-tight text-white mt-0.5">--</div>
+            <div id="xbankPrice" class="text-xl font-black font-num tracking-tight text-white mt-0.5">--</div>
           </div>
           <div id="xbankChange" class="text-right text-xs font-num font-semibold text-slate-400">--</div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-2 font-mono">
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-1.5 font-mono">
           <span>Sektör Lideri:</span>
           <span class="text-emerald-400">GARAN / AKBNK</span>
         </div>
-        <div class="mt-2 text-[10px] text-emerald-400/80 group-hover:text-emerald-300 flex items-center justify-between transition-colors font-sans">
+        <div class="mt-1.5 text-[10px] text-emerald-400/80 group-hover:text-emerald-300 flex items-center justify-between transition-colors font-sans">
           <span>Geçmiş grafik ve verileri gör</span>
           <span class="font-mono text-xs">↗</span>
         </div>
       </div>
 
       <!-- Gram Altın -->
-      <div onclick="openIndexModal('ALTIN')" class="order-2 glass-card glass-card-hover rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-amber-500/50 hover:shadow-amber-500/10" title="Gram Altın Geçmiş Veri & Grafiği için Tıklayın">
+      <div onclick="openIndexModal('ALTIN')" class="order-2 glass-card glass-card-hover rounded-2xl p-3 shadow-xl relative overflow-hidden transition-all group cursor-pointer border border-slate-800/80 hover:border-amber-500/50 hover:shadow-amber-500/10" title="Gram Altın Geçmiş Veri & Grafiği için Tıklayın">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-lg font-display flex items-center gap-1.5">
             Kıymetli Maden
@@ -303,15 +287,15 @@
               <h3 class="text-xs text-slate-400 font-medium group-hover:text-white transition-colors">Gram Altın (24K)</h3>
               <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-            <div id="altinPrice" class="text-2xl font-black font-num tracking-tight text-amber-300 mt-0.5">--</div>
+            <div id="altinPrice" class="text-xl font-black font-num tracking-tight text-amber-300 mt-0.5">--</div>
           </div>
           <div id="altinChange" class="text-right text-xs font-num font-semibold text-slate-400">--</div>
         </div>
-        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-2 font-mono">
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-1.5 font-mono">
           <span>Çeyrek: <strong id="ceyrekQuick" class="text-amber-400">--</strong></span>
           <span>Gümüş: <strong id="gumusQuick" class="text-slate-300">--</strong></span>
         </div>
-        <div class="mt-2 text-[10px] text-amber-400/80 group-hover:text-amber-300 flex items-center justify-between transition-colors font-sans">
+        <div class="mt-1.5 text-[10px] text-amber-400/80 group-hover:text-amber-300 flex items-center justify-between transition-colors font-sans">
           <span>Geçmiş grafik ve verileri gör</span>
           <span class="font-mono text-xs">↗</span>
         </div>
@@ -442,7 +426,7 @@
     </div>
 
     <!-- ================= SECTION 1: STOCKS (BIST) ================= -->
-    <div id="stocksMainSection" class="space-y-6">
+    <div id="stocksMainSection" class="scroll-mt-16 space-y-6">
 
       <!-- Sorting & View Switches & Sector Filter -->
       <div class="space-y-3.5">
@@ -614,7 +598,7 @@
     </div>
 
     <!-- ================= SECTION 2: TEFAS FUNDS ================= -->
-    <div id="fundsMainSection" class="hidden space-y-6">
+    <div id="fundsMainSection" class="hidden scroll-mt-16 space-y-6">
       
       <!-- Fund Highlights Banner -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -734,7 +718,8 @@
       </div>
 
     </div>
-
+      </div>
+    </div>
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -1109,6 +1094,25 @@
         if (searchInput) searchInput.placeholder = 'TEFAS fon kodu veya adı ara...';
         applyFundFilters();
       }
+    }
+
+    function focusMarketSearch() {
+      switchMainTab('stocks');
+      const searchInput = document.getElementById('searchInput');
+      searchInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      searchInput?.focus({ preventScroll: true });
+    }
+
+    function openHomeFavorites(tab) {
+      switchMainTab(tab);
+      if (tab === 'stocks') {
+        const favoritesButton = document.querySelector('#sectorFilterTabs .sector-tab-btn:nth-child(2)');
+        setSectorFilter('FAVORITES', favoritesButton);
+      } else {
+        setFundCategoryFilter('FAVORITES');
+      }
+      document.getElementById(tab === 'stocks' ? 'stocksMainSection' : 'fundsMainSection')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function handleSearchInput() {
